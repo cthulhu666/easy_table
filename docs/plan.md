@@ -4,7 +4,7 @@ Delete each step when it lands. Last release: 0.0.10 (2018).
 
 ## Where it stands (checked 2026-12-20, Ruby 3.4.13, actionview 8.1.4.1)
 
-- Library and suite run on Rails 8.1 (20 tests). `shoulda-context` is pinned to 1.x until
+- Library and suite run on Rails 8.1 (28 tests). `shoulda-context` is pinned to 1.x until
   step 3 drops it.
 - Bugs, reproduced:
   - `column :x, opts` mutates the caller's `opts`: `header_*` keys are deleted. A hash shared by
@@ -15,10 +15,6 @@ Delete each step when it lands. Last release: 0.0.10 (2018).
 
 ## Steps
 
-2. **Pin current behaviour.** Characterization tests on the full HTML of each README example and
-   of the three tables in `test/action_view_extensions/table_helper_test.rb` (`tr_*`, `header_*`,
-   nested spans, `header_rowspan`, untitled span). Replace `test/components/spans_test.rb`, which
-   reads `Tree::TreeNode` and ivars, with tests at the DSL level.
 3. **Current stack.** `shoulda` → `ActiveSupport::TestCase` `test` blocks;
    `required_ruby_version >= 3.2` (`Data.define`); runtime deps `actionview` + `activesupport`,
    `actionpack` to development (`ActionView::TestCase` needs it), drop `activemodel`; load the
