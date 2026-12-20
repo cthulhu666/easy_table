@@ -1,0 +1,225 @@
+require "test_helper"
+require "haml"
+require "haml/rails_template"
+
+# Renders the README examples through real ERB and Haml templates.
+class TemplateTest < ActionView::TestCase
+  def render_erb(source, locals = {})
+    render(inline: source, type: :erb, locals: locals)
+  end
+
+  def render_haml(source, locals = {})
+    render(inline: source, type: :haml, locals: locals)
+  end
+
+  def john
+    CharPerson.new(1, "John", "Doe", "john.doe@gmail.com", "123456789")
+  end
+
+  def alice
+    CharPerson.new(2, "Alice", "Cooper", "alice@example.com", "987654321")
+  end
+
+  SIMPLE_ERB = <<~ERB
+    <%= table_for(people) do |t| %>
+      <% t.column :name %>
+      <% t.column :surname %>
+    <% end %>
+  ERB
+
+  CLASSES_ERB = <<~ERB
+    <%= table_for(people, class: "people") do |t| %>
+      <% t.column :name, class: "name" do |person| %><%= person.name.downcase %><% end %>
+      <% t.column :surname, class: ->(person) { ["surname", person.surname.length > 5 && "long"].compact } do |person| %><%= person.surname.upcase %><% end %>
+    <% end %>
+  ERB
+
+  SPANS_ERB = <<~ERB
+    <%= table_for(people) do |t| %>
+      <% t.span "personal data" do |s| %>
+        <% s.column :name %>
+        <% s.column :surname %>
+      <% end %>
+      <% t.span "contact data" do |s| %>
+        <% s.column :email %>
+        <% s.column :phone %>
+      <% end %>
+    <% end %>
+  ERB
+
+  LABELS_ERB = <<~ERB
+    <%= table_for(people) do |t| %>
+      <% t.column :name, "First name" %>
+      <% t.column :surname, "Last name" %>
+    <% end %>
+  ERB
+
+  OPTIONS_ERB = <<~ERB
+    <%= table_for(people, id: "team", data: {kind: "people"}, tr_class: "row", tr_title: ->(person) { person.name }) do |t| %>
+      <% t.column :name, header_class: "head", title: "the name" %>
+    <% end %>
+  ERB
+
+  SIMPLE_HAML = <<~HAML
+    = table_for(people) do |t|
+      - t.column :name
+      - t.column :surname
+  HAML
+
+  CLASSES_HAML = <<~HAML
+    = table_for(people, class: "people") do |t|
+      - t.column :name, class: "name" do |person|
+        = person.name.downcase
+      - t.column :surname, class: ->(person) { ["surname", person.surname.length > 5 && "long"].compact } do |person|
+        = person.surname.upcase
+  HAML
+
+  SPANS_HAML = <<~HAML
+    = table_for(people) do |t|
+      - t.span "personal data" do |s|
+        - s.column :name
+        - s.column :surname
+      - t.span "contact data" do |s|
+        - s.column :email
+        - s.column :phone
+  HAML
+
+  test "erb: simplest example" do
+    render_erb(SIMPLE_ERB, people: [john])
+    assert_select "table > thead > tr > th", count: 2
+    assert_select "thead th:nth-child(1)", text: "name"
+    assert_select "thead th:nth-child(2)", text: "surname"
+    assert_select "tbody > tr#charperson-1 > td", count: 2
+    assert_select "tbody td:nth-child(1)", text: "John"
+    assert_select "tbody td:nth-child(2)", text: "Doe"
+  end
+
+  test "erb: classes and procs" do
+    render_erb(CLASSES_ERB, people: [john, alice])
+    assert_select "table.people"
+    assert_select "tbody tr", count: 2
+    assert_select "tr#charperson-1 td.name", text: "john"
+    assert_select "tr#charperson-1 td.surname", text: "DOE"
+    assert_select "tr#charperson-1 td.long", count: 0
+    assert_select "tr#charperson-2 td.name", text: "alice"
+    assert_select "tr#charperson-2 td.surname.long", text: "COOPER"
+  end
+
+  test "erb: spans" do
+    render_erb(SPANS_ERB, people: [john])
+    assert_select "thead tr", count: 2
+    assert_select "thead tr:nth-child(1) th", count: 2
+    assert_select "thead tr:nth-child(1) th[colspan='2'][scope='col']", count: 2
+    assert_select "thead tr:nth-child(1) th:nth-child(1)", text: "personal data"
+    assert_select "thead tr:nth-child(1) th:nth-child(2)", text: "contact data"
+    assert_select "thead tr:nth-child(2) th", count: 4
+    assert_select "thead tr:nth-child(2) th:nth-child(3)", text: "email"
+    assert_select "tbody td", count: 4
+    assert_select "tbody td:nth-child(3)", text: "john.doe@gmail.com"
+    assert_select "tbody td:nth-child(4)", text: "123456789"
+  end
+
+  test "erb: explicit labels" do
+    render_erb(LABELS_ERB, people: [john])
+    assert_select "thead th:nth-child(1)", text: "First name"
+    assert_select "thead th:nth-child(2)", text: "Last name"
+  end
+
+  test "erb: table, row and header options" do
+    render_erb(OPTIONS_ERB, people: [john])
+    assert_select "table#team[data-kind='people']"
+    assert_select "tbody tr.row[title='John']"
+    assert_select "thead th.head", text: "name"
+    assert_select "tbody td[title='the name']", text: "John"
+    assert_select "tbody td.head", count: 0
+  end
+
+  test "erb: I18n labels come from easy_table.<controller_name.singularize>.<column>" do
+    I18n.backend.store_translations(:en, easy_table: {test: {name: "Name"}})
+    render_erb(SIMPLE_ERB, people: [john])
+    assert_select "thead th:nth-child(1)", text: "Name"
+    assert_select "thead th:nth-child(2)", text: "surname"
+  ensure
+    I18n.backend.reload!
+  end
+
+  test "erb: an empty span raises ArgumentError (wrapped in Template::Error)" do
+    source = <<~ERB
+      <%= table_for(people) do |t| %>
+        <% t.span "empty" do |s| %><% end %>
+      <% end %>
+    ERB
+    error = assert_raises(ActionView::Template::Error) { render_erb(source, people: [john]) }
+    assert_kind_of ArgumentError, error.cause
+  end
+
+  # Today's behaviour, not a promise: the block body is not captured, so
+  # literal template text between the DSL calls is written to the page before
+  # the table. Whitespace only is harmless in HTML; other text shows up.
+  test "erb: literal text in the DSL block leaks before the table" do
+    source = <<~ERB
+      <%= table_for(people) do |t| %>
+        literal
+        <% t.column :name %>
+        tail
+      <% end %>
+    ERB
+    html = render_erb(source, people: [john])
+    assert_match(/\A\s*literal\s+tail\s*<table>/, html)
+    assert_select "table", count: 1
+    assert_select "table", text: /literal|tail/, count: 0
+  end
+
+  test "erb: whitespace between DSL lines leaks before the table" do
+    html = render_erb(SIMPLE_ERB, people: [john])
+    assert_match(/\A\s+<table>/, html)
+    assert_no_match(/<\/table>\s*\S/, html)
+  end
+
+  test "erb: a column block's ERB output lands inside its td" do
+    source = <<~ERB
+      <%= table_for(people) do |t| %>
+        <% t.column(:name) do |p| %><b><%= p.name %></b><% end %>
+      <% end %>
+    ERB
+    html = render_erb(source, people: [john])
+    assert_select "tbody td > b", text: "John"
+    assert_no_match(/<b>.*<table>/m, html)
+  end
+
+  test "erb: the column block receives the record and the column" do
+    source = <<~ERB
+      <%= table_for(people) do |t| %>
+        <% t.column(:surname) do |person, column| %><%= person.surname %>/<%= column.name %><% end %>
+      <% end %>
+    ERB
+    render_erb(source, people: [john])
+    assert_select "tbody td", text: "Doe/surname"
+  end
+
+  test "haml: simplest example" do
+    render_haml(SIMPLE_HAML, people: [john])
+    assert_select "thead th", count: 2
+    assert_select "thead th:nth-child(1)", text: "name"
+    assert_select "tbody tr#charperson-1 td:nth-child(2)", text: "Doe"
+  end
+
+  test "haml: classes and procs" do
+    render_haml(CLASSES_HAML, people: [john, alice])
+    assert_select "table.people"
+    assert_select "tr#charperson-1 td.name", text: "john"
+    assert_select "tr#charperson-2 td.surname.long", text: "COOPER"
+  end
+
+  test "haml: spans" do
+    render_haml(SPANS_HAML, people: [john])
+    assert_select "thead tr:nth-child(1) th[colspan='2'][scope='col']", count: 2
+    assert_select "thead tr:nth-child(2) th", count: 4
+    assert_select "tbody td", count: 4
+  end
+
+  test "haml: nothing leaks outside the table" do
+    html = render_haml(SIMPLE_HAML, people: [john])
+    assert_match(/\A<table>.*<\/table>\s*\z/m, html)
+  end
+end
