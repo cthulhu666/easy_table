@@ -84,7 +84,7 @@ Assuming `@people` is a collection consisting of two records:
 = table_for(@people) do |t|
   - t.span 'personal data' do |s|
     - s.column :name
-    - s.colunm :surname
+    - s.column :surname
   - t.span 'contact data' do |s|
     - s.column :email
     - s.column :phone

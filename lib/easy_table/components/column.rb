@@ -24,7 +24,7 @@ module EasyTable
         html = if @block.present?
           capture { @block.call(record, self) }
         else
-          record.send(@title).to_s
+          record.public_send(@title).to_s
         end
         concat(content_tag(:td, html, html_opts(record)))
       end

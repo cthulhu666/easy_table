@@ -60,6 +60,19 @@ class TableHelperTest < ActionView::TestCase
     assert_equal({class: "c", header_class: "h"}, shared)
   end
 
+  test "a column named after a private method raises NoMethodError" do
+    record = Class.new {
+      def self.name = "Secretive"
+
+      private
+
+      def secret = "hidden"
+    }.new
+    assert_raises(NoMethodError) do
+      table_for([record]) { |t| t.column :secret }
+    end
+  end
+
   test "a table has 'easy' class" do
     render_simple_table
     assert_select "table.easy"
