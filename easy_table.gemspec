@@ -16,7 +16,6 @@ Gem::Specification.new do |gem|
 
   gem.add_dependency "actionview", ">= 7.2"
   gem.add_dependency "activesupport", ">= 7.2"
-  gem.add_dependency "rubytree", ">= 1.0", "< 3"
 
   # `ActionView::TestCase` needs `action_controller`.
   gem.add_development_dependency "actionpack", ">= 7.2"
