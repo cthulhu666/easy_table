@@ -1,7 +1,6 @@
 require 'test_helper'
 
 # Records today's HTML output, quirks included. A change here is a change to the contract.
-CharPerson = Struct.new(:id, :name, :surname, :email, :phone)
 
 class CharacterizationTest < ActionView::TestCase
   setup do

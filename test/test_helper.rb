@@ -20,3 +20,6 @@ I18n.default_locale = :en
 class ActionView::TestCase
   include EasyTable::ActionViewExtensions::TableHelper
 end
+
+# Top-level, so row ids are stable (`charperson-<id>`).
+CharPerson = Struct.new(:id, :name, :surname, :email, :phone)
