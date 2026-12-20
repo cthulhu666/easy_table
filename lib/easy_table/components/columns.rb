@@ -7,7 +7,6 @@ module EasyTable
           opts = label_or_opts
         else
           label = label_or_opts
-          opts = opts
         end
         child = node << Tree::TreeNode.new(title)
         column = Column.new(child, title, label, opts, @template, block)

@@ -16,7 +16,7 @@ module EasyTable
         header_opts.each { |k, _v| @opts.delete(k) }
         @header_opts = header_opts.each_with_object({}) do |e, h|
           k, v = *e
-          h[k[7..-1]] = v
+          h[k[7..]] = v
         end
       end
 

@@ -33,7 +33,7 @@ module EasyTable
 
     def parse_options(options)
       tr_opts = options.select { |k, _v| k =~ /^tr_.*/ }
-      [options.except(*tr_opts.keys), tr_opts.transform_keys { |k| k[3..-1] }]
+      [options.except(*tr_opts.keys), tr_opts.transform_keys { |k| k[3..] }]
     end
 
     def thead
