@@ -9,7 +9,7 @@ module EasyTable
       @collection = collection
       @options, @tr_opts = parse_options(options)
       @template = template
-      @node = Tree::TreeNode.new('root')
+      @node = Tree::TreeNode.new("root")
     end
 
     def build
@@ -63,14 +63,14 @@ module EasyTable
     def eval_procs(h, record)
       return h if h.empty?
       procs = h.select { |_k, v| v.is_a?(Proc) }
-               .transform_values! { |v| v.call(record) }
+        .transform_values! { |v| v.call(record) }
       return h if procs.empty?
       h.merge(procs)
     end
 
     def concat(tag)
       @template.safe_concat(tag)
-      ''
+      ""
     end
   end
 end
