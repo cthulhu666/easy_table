@@ -20,6 +20,7 @@ Gem::Specification.new do |gem|
   # `ActionView::TestCase` needs `action_controller`.
   gem.add_development_dependency "actionpack", ">= 7.2"
   gem.add_development_dependency "appraisal"
+  gem.add_development_dependency "haml"
   gem.add_development_dependency "minitest"
   gem.add_development_dependency "rake"
   gem.add_development_dependency "standard"
