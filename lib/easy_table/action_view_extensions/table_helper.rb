@@ -2,7 +2,14 @@ module EasyTable
   module ActionViewExtensions
     module TableHelper
       def table_for(collection, options = {}, &block)
-        nodes = EasyTable::Definition.build(&block)
+        nodes = nil
+        # The DSL block runs inside `capture` so template text in it cannot reach
+        # the page. Whitespace is expected there; any other text is a mistake.
+        stray = capture do
+          nodes = EasyTable::Definition.build(&block)
+          nil
+        end.to_s
+        raise ArgumentError, "text in table_for block outside a column: #{stray.strip.inspect}" if stray.present?
         EasyTable::Renderer.new(self, nodes, collection, options).render
       end
     end
