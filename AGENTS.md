@@ -12,8 +12,8 @@ HTML output are the contract. See [README.md](./README.md) for usage.
 
 ### 1. Pure core, IO at the edges
 
-Target shape; the code gets there in plan step 4 (`docs/plan.md`). Today every class reaches
-into `@template`. New code follows these rules; old code moves when it is touched.
+The core follows these rules; keep it that way.
+Layout: `spec.rb` (values and the DSL builder), `layout.rb` (pure functions), `renderer.rb` (edge).
 
 Most of the work is pure: turn a table definition and a collection into a table model (header
 rows, colspans, cells, attributes). Only the edge touches Rails: the view context, the output
@@ -91,7 +91,7 @@ catch-all `else` whose answer is only right for today's kinds.
 
 ## Commits, PRs, Comments
 
-**Commits**: `area: what changed`, e.g. `core: compute colspans without rubytree`. The body says
+**Commits**: `area: what changed`, e.g. `layout: compute colspans from the spec`. The body says
 why, not what the diff shows; most changes do not need one.
 
 **PRs**: feature branch, `gh pr create --base master --fill`. The PR body is the commit message.
