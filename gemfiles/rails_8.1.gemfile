@@ -2,9 +2,7 @@
 
 source "https://rubygems.org"
 
-gem "mocha"
-gem "shoulda"
-gem "rake"
-gem "actionpack", "5.1.2"
+gem "actionview", "~> 8.1.0"
+gem "actionpack", "~> 8.1.0"
 
 gemspec path: "../"
