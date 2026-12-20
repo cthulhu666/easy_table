@@ -3,27 +3,36 @@
 [![Gem Version](https://badge.fury.io/rb/easy_table.svg)](https://badge.fury.io/rb/easy_table)
 [![CI](https://github.com/cthulhu666/easy_table/actions/workflows/ci.yml/badge.svg)](https://github.com/cthulhu666/easy_table/actions/workflows/ci.yml)
 
-EasyTable provides a helper for building HTML tables in Rails applications.
+A Rails view helper, `table_for`, that builds an HTML table from a collection and a small column DSL.
 
-It is inspired by simple_form gem: https://github.com/plataformatec/simple_form
+## Install
 
-## Installation
+```ruby
+gem "easy_table"
+```
 
-Add this line to your application's Gemfile:
-
-    gem "easy_table"
-
-And then execute:
-
-    $ bundle
+Requires Ruby >= 3.2 and Rails (actionview, activesupport) 7.2 or newer.
 
 ## Usage
 
-For a working Rails 4.2 sample code see: [cthulhu666/easy_table_sample](https://github.com/cthulhu666/easy_table_sample/tree/rails_4_2)
+The examples assume `@people` holds `Person` records with `id`, `name`, `surname`, `email` and
+`phone`. Each row gets the id `<model>-<id>`, e.g. `person-1`.
 
-All examples below assume that You are using Haml. Please, use Haml !
+Keep only DSL calls inside the `table_for` block. Text written there between the calls is not
+part of the table: it is output before it.
 
-### Simplest example
+### Columns
+
+ERB:
+
+```erb
+<%= table_for(@people) do |t| %>
+  <% t.column :name %>
+  <% t.column :surname %>
+<% end %>
+```
+
+Haml:
 
 ```haml
 = table_for(@people) do |t|
@@ -31,127 +40,136 @@ All examples below assume that You are using Haml. Please, use Haml !
   - t.column :surname
 ```
 
-This produces:
+Output for one person, John Doe (id 1):
 
-```haml
-%table
-  %thead
-    %tr
-      %th name
-      %th surname
-  %tbody
-    %tr#person-1
-      %td John
-      %td Doe
+```html
+<table>
+  <thead><tr><th>name</th><th>surname</th></tr></thead>
+  <tbody><tr id="person-1"><td>John</td><td>Doe</td></tr></tbody>
+</table>
 ```
 
-Assuming `@people` is a collection consisting of one record, person with id = 1, John Doe
+### Column blocks and attributes
 
-### Simple example
+ERB:
 
-```haml
-= table_for(@people, class: 'people') do |t|
-  - t.column :name, class: 'name' do |person|
-    - person.name.downcase 
-  - t.column :surname, class: lambda { |person| ['surname', person.surname.length > 5 && 'long'].compact } do |person|
-    - person.surname.upcase
+```erb
+<%= table_for(@people, class: "people") do |t| %>
+  <% t.column :name, class: "name" do |person| %><%= person.name.downcase %><% end %>
+  <% t.column :surname, class: ->(person) { ["surname", person.surname.length > 5 && "long"].compact } do |person| %><%= person.surname.upcase %><% end %>
+<% end %>
 ```
 
-This produces:
+Haml:
 
 ```haml
-%table.people
-  %thead
-    %tr
-      %th name
-      %th surname
-  %tbody
-    %tr#person-1
-      %td.name john
-      %td.surname DOE
-    %tr#person-2
-      %td.name alice
-      %td.surname.long COOPER
+= table_for(@people, class: "people") do |t|
+  - t.column :name, class: "name" do |person|
+    = person.name.downcase
+  - t.column :surname, class: ->(person) { ["surname", person.surname.length > 5 && "long"].compact } do |person|
+    = person.surname.upcase
 ```
 
-Assuming `@people` is a collection consisting of two records:
- * person with id = 1, John Doe
- * person with id = 2, Alice Cooper
+Output for John Doe (1) and Alice Cooper (2):
 
-### Example with more complex table structure
+```html
+<table class="people">
+  <thead><tr><th>name</th><th>surname</th></tr></thead>
+  <tbody>
+    <tr id="person-1"><td class="name">john</td><td class="surname">DOE</td></tr>
+    <tr id="person-2"><td class="name">alice</td><td class="surname long">COOPER</td></tr>
+  </tbody>
+</table>
+```
+
+### Spans
+
+ERB:
+
+```erb
+<%= table_for(@people) do |t| %>
+  <% t.span "personal data" do |s| %>
+    <% s.column :name %>
+    <% s.column :surname %>
+  <% end %>
+  <% t.span "contact data" do |s| %>
+    <% s.column :email %>
+    <% s.column :phone %>
+  <% end %>
+<% end %>
+```
+
+Haml:
 
 ```haml
 = table_for(@people) do |t|
-  - t.span 'personal data' do |s|
+  - t.span "personal data" do |s|
     - s.column :name
     - s.column :surname
-  - t.span 'contact data' do |s|
+  - t.span "contact data" do |s|
     - s.column :email
     - s.column :phone
 ```
 
-This produces:
+Output header (the body has four cells per row):
 
-```haml
-%table
-  %thead
-    %tr
-      %th{colspan: 2, scope: 'col'} personal data
-      %th{colspan: 2, scope: 'col'} contact data
-    %tr
-      %th name
-      %th surname
-      %th email
-      %th phone
-  %tbody
-    %tr#person-1
-      %td John
-      %td Doe
-      %td john.doe@gmail.com
-      %td 123456789    
+```html
+<thead>
+  <tr>
+    <th colspan="2" scope="col">personal data</th>
+    <th colspan="2" scope="col">contact data</th>
+  </tr>
+  <tr><th>name</th><th>surname</th><th>email</th><th>phone</th></tr>
+</thead>
 ```
 
-### I18n and column headers
+Spans nest. Header rows get no automatic `rowspan`; pass `header_rowspan` yourself.
+
+## Options
+
+- `table_for(collection, options)`: `class` and any other key become HTML attributes of
+  `<table>`. A key that starts with `tr_` goes to every `<tr>` in the body, without the prefix
+  (`tr_class: "row"` gives `class="row"`).
+- Attribute values can be procs. A proc is called with the record: `class: ->(person) { ... }`
+  on a column, `tr_title: ->(person) { person.name }` on `table_for`.
+- `column(name, label = nil, options = {}, &block)`: options become attributes of each `<td>`.
+  Keys that start with `header_` go to the `<th>` instead, without the prefix
+  (`header_class: "head"` gives `<th class="head">`).
+- Column block: `|record, column|`. Output written to the template goes in the `<td>`. `column`
+  is an `EasyTable::Column` with `name`, `label`, `attrs`, `header_attrs` and `block`. Without a
+  block the cell is `record.public_send(name)`.
+- `span(title = nil, label = nil, options = {})`: groups columns and spans under a header with
+  `colspan` and `scope="col"`. Options become `<th>` attributes. The title is optional.
+- Labels: the second argument of `column` or `span` sets the header text:
+  `t.column :name, "First name"`.
+
+## I18n
+
+Header text is looked up as `easy_table.<controller_name.singularize>.<column>`. The default is
+the column name.
 
 ```yaml
 en:
   easy_table:
-    person: # this is matched based on controller_name.singularize
-      name: 'Name'
-      surname: 'Surname'
+    person: # PeopleController
+      name: "Name"
+      surname: "Surname"
 ```
 
-With following form definition
+An explicit label wins over the lookup.
 
-```haml
-= table_for(@people) do |t|
-  - t.column :name
-  - t.column :surname
-```
+## Errors
 
-It will use 'Name' and 'Surname' as column header labels:
+- A span with no columns or spans raises `ArgumentError`. So does a span called without a block.
+- Private methods are not read as column values: `NoMethodError`.
 
-```haml
-%table
-  %thead
-    %tr
-      %th Name
-      %th Surname
-```
-
-You can also explicitly set column header passing it as a second argument to ```column``` and ```span``` methods:
-
-```haml
-= table_for(@people) do |t|
-  - t.column :name, 'Name'
-  - t.column :surname, 'Surname'
-```
-
+Raised inside a template, the error reaches you wrapped in `ActionView::Template::Error`.
 
 ## Contributing
 
-1. Fork it
-2. Create your feature branch (`git checkout -b my-new-feature`)
-3. Commit your changes (`git commit -am 'Added some feature'`)
-4. Push to the branch (`git push origin my-new-feature`)
-5. Create new Pull Request
+See [AGENTS.md](./AGENTS.md) for the rules. Before you push:
+
+```
+bundle exec rake test
+bundle exec standardrb
+```
