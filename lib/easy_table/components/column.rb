@@ -26,10 +26,10 @@ module EasyTable
 
       def td(record)
         html = if @block.present?
-                 capture { @block.call(record, self) }
-               else
-                 record.send(@title).to_s
-               end
+          capture { @block.call(record, self) }
+        else
+          record.send(@title).to_s
+        end
         concat(content_tag(:td, html, html_opts(record)))
       end
 
@@ -41,18 +41,18 @@ module EasyTable
 
       def concat(tag)
         @template.safe_concat(tag) unless tag.nil?
-        ''
+        ""
       end
 
       def html_opts(record)
         @opts.each_with_object({}) do |e, h|
           k, v = *e
           h[k] = case v
-                 when Proc
-                   v.call(record)
-                 else
-                   v
-                 end
+          when Proc
+            v.call(record)
+          else
+            v
+          end
         end
       end
     end

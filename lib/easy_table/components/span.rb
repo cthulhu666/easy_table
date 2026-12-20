@@ -18,7 +18,7 @@ module EasyTable
       delegate :tag, :content_tag, to: :@template
 
       def head
-        opts = @html_opts.merge(colspan: colspan, scope: 'col')
+        opts = @html_opts.merge(colspan: colspan, scope: "col")
         concat content_tag(:th, label, opts)
       end
 
@@ -36,12 +36,15 @@ module EasyTable
       end
 
       def colspan
-        node.inject(0) { |count, n| count += 1 if n.is_leaf?; count }
+        node.inject(0) { |count, n|
+          count += 1 if n.is_leaf?
+          count
+        }
       end
 
       def concat(tag)
         @template.safe_concat(tag)
-        ''
+        ""
       end
     end
   end
