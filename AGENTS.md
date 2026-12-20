@@ -68,7 +68,8 @@ catch-all `else` whose answer is only right for today's kinds.
 ## Definition of Done
 
 1. Implementation complete; tests from Definition of Ready pass.
-2. `bundle exec rake test` passes.
+2. `bundle exec rake test` and `bundle exec standardrb` pass. A change to dependencies or loading
+   also passes `bundle exec appraisal rake test` (Rails 7.2, 8.0, 8.1).
 3. README and docs match the behaviour. A command in a doc is one that ran.
 4. Public API or HTML output changed: README example updated and the change noted for the
    changelog.
