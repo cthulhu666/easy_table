@@ -6,6 +6,7 @@ module EasyTable
         title, label = *args
         child = node << Tree::TreeNode.new(title || generate_node_name)
         span = Span.new(child, title, label, opts, @template, block)
+        raise ArgumentError, "span #{title.inspect} has no columns or spans" if child.children.empty?
         child.content = span
       end
 

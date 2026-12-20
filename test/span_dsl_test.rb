@@ -36,4 +36,13 @@ class SpanDslTest < ActionView::TestCase
     assert_nil span_header["class"]
     assert_equal "1", span_header["colspan"]
   end
+
+  test "span without columns raises ArgumentError naming the span" do
+    [@people, []].each do |collection|
+      error = assert_raises(ArgumentError) do
+        table_for(collection) { |t| t.span(:empty) { |s| } }
+      end
+      assert_includes error.message, ":empty"
+    end
+  end
 end
