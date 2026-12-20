@@ -4,23 +4,16 @@ Delete each step when it lands. Last release: 0.0.10 (2018).
 
 ## Where it stands (checked 2026-12-20, Ruby 3.4.13, actionview 8.1.4.1)
 
-- Library and suite run on Rails 8.1 (28 tests). `shoulda-context` is pinned to 1.x until
-  step 3 drops it.
+- Library and suite run on Rails 7.2, 8.0 and 8.1 (28 tests). Ruby >= 3.2.
 - Bugs, reproduced:
   - `column :x, opts` mutates the caller's `opts`: `header_*` keys are deleted. A hash shared by
     two columns loses its header attributes after the first.
   - A span with no columns raises `NameError` (`Span#td` calls an undefined `columns`).
-- CI configs (Travis, CircleCI) target Ruby 2.4/2.5; travis-ci.org is shut down. Appraisal
-  targets Rails 4.2 and 5.1.
+- CI is one GitHub Actions workflow: Ruby 3.3, 3.4, 4.0 over Rails 7.2, 8.0, 8.1, plus
+  `standardrb`. Rails 7.2 on Ruby 4.0 is excluded (upstream does not support the pair).
 
 ## Steps
 
-3. **Current stack.** `shoulda` → `ActiveSupport::TestCase` `test` blocks;
-   `required_ruby_version >= 3.2` (`Data.define`); runtime deps `actionview` + `activesupport`,
-   `actionpack` to development (`ActionView::TestCase` needs it), drop `activemodel`; load the
-   helper with `ActiveSupport.on_load(:action_view)`; drop the `transform_values!` refinement.
-   Appraisal for Rails 7.2, 8.0, 8.1; CI on Ruby 3.3, 3.4, 4.0. One GitHub Actions workflow; delete Travis and CircleCI.
-   Add `standard`, with its reformat in a commit of its own.
 4. **Pure core.** Split into:
    - DSL → immutable spec tree (`Data` values for column and span; column blocks held opaque).
    - Pure layout: header rows with colspan; leaf columns in order.
@@ -39,4 +32,4 @@ Delete each step when it lands. Last release: 0.0.10 (2018).
      `header_rowspan` by hand).
    - Decide what the column block's second argument (the column object) becomes.
 7. **Release.** README examples in ERB as well as Haml (Haml-only today), CHANGELOG, version
-   bump, gemspec homepage. Publishing to RubyGems is Kuba's call.
+   bump. Publishing to RubyGems is Kuba's call.

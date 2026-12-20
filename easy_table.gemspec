@@ -3,8 +3,8 @@ require File.expand_path("../lib/easy_table/version", __FILE__)
 Gem::Specification.new do |gem|
   gem.authors = ["Jakub Głuszecki"]
   gem.email = ["jakub.gluszecki@gmail.com"]
-  gem.description = "HTML tables made easy (in Rails 4 & 5)"
-  gem.summary = "HTML tables made easy (in Rails 4 & 5)"
+  gem.description = "HTML tables made easy for Rails views"
+  gem.summary = "HTML tables made easy for Rails views"
   gem.homepage = "https://github.com/cthulhu666/easy_table"
   gem.required_ruby_version = ">= 3.2"
 
