@@ -11,3 +11,5 @@
 - The second argument of a column block is now an `EasyTable::Column` (`name`, `label`, `attrs`,
   `header_attrs`, `block`), not the old internal component object.
 - `table_for` with no columns renders empty rows instead of raising.
+- Template text inside the `table_for` block no longer leaks above the table. Whitespace is
+  dropped; other text raises `ArgumentError`.

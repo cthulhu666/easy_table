@@ -18,8 +18,8 @@ Requires Ruby >= 3.2 and Rails (actionview, activesupport) 7.2 or newer.
 The examples assume `@people` holds `Person` records with `id`, `name`, `surname`, `email` and
 `phone`. Each row gets the id `<model>-<id>`, e.g. `person-1`.
 
-Keep only DSL calls inside the `table_for` block. Text written there between the calls is not
-part of the table: it is output before it.
+Only DSL calls go inside the `table_for` block. Whitespace there is dropped; any other text
+raises `ArgumentError`.
 
 ### Columns
 

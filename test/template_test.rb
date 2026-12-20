@@ -156,24 +156,21 @@ class TemplateTest < ActionView::TestCase
   # Today's behaviour, not a promise: the block body is not captured, so
   # literal template text between the DSL calls is written to the page before
   # the table. Whitespace only is harmless in HTML; other text shows up.
-  test "erb: literal text in the DSL block leaks before the table" do
+  test "erb: literal text in the DSL block raises" do
     source = <<~ERB
       <%= table_for(people) do |t| %>
         literal
         <% t.column :name %>
-        tail
       <% end %>
     ERB
-    html = render_erb(source, people: [john])
-    assert_match(/\A\s*literal\s+tail\s*<table>/, html)
-    assert_select "table", count: 1
-    assert_select "table", text: /literal|tail/, count: 0
+    error = assert_raises(ActionView::Template::Error) { render_erb(source, people: [john]) }
+    assert_kind_of ArgumentError, error.cause
+    assert_match(/literal/, error.cause.message)
   end
 
-  test "erb: whitespace between DSL lines leaks before the table" do
+  test "erb: whitespace between DSL lines does not leak" do
     html = render_erb(SIMPLE_ERB, people: [john])
-    assert_match(/\A\s+<table>/, html)
-    assert_no_match(/<\/table>\s*\S/, html)
+    assert_match(/\A<table>.*<\/table>\s*\z/m, html)
   end
 
   test "erb: a column block's ERB output lands inside its td" do
