@@ -5,21 +5,6 @@ module EasyTable
 
     delegate :tag, :content_tag, to: :@template
 
-    # NOTE: old versions of ActiveSupport don't have `transform_values!`
-    unless Hash.method_defined? :transform_values!
-      module M
-        refine Hash do
-          def transform_values!
-            return enum_for(:transform_values!) unless block_given?
-            each do |key, value|
-              self[key] = yield(value)
-            end
-          end
-        end
-      end
-      using M
-    end
-
     def initialize(collection, template, options)
       @collection = collection
       @options, @tr_opts = parse_options(options)
