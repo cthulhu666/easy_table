@@ -1,0 +1,55 @@
+require "active_support/core_ext/array/extract_options"
+
+module EasyTable
+  # A leaf. `block` is opaque here; only the renderer calls it.
+  Column = Data.define(:name, :label, :attrs, :header_attrs, :block)
+
+  # Never empty: `Definition#span` rejects a span without children.
+  Span = Data.define(:name, :label, :attrs, :children)
+
+  # The object the user's block receives as `t` / `s`. It is the only mutable
+  # thing in the spec and never escapes `build`; callers get frozen nodes.
+  class Definition
+    HEADER_PREFIX = "header_".freeze
+
+    def self.build(&block)
+      definition = new
+      block&.call(definition)
+      definition.nodes
+    end
+
+    def initialize
+      @nodes = []
+    end
+
+    def nodes
+      @nodes.dup.freeze
+    end
+
+    def column(name, label_or_opts = nil, opts = {}, &block)
+      if label_or_opts.is_a?(Hash) && label_or_opts.extractable_options?
+        label = nil
+        opts = label_or_opts
+      else
+        label = label_or_opts
+      end
+      header_attrs = opts.select { |k, _v| k.to_s.start_with?(HEADER_PREFIX) }
+      attrs = opts.except(*header_attrs.keys)
+      @nodes << Column.new(
+        name: name,
+        label: label,
+        attrs: attrs.freeze,
+        header_attrs: header_attrs.transform_keys { |k| k.to_s.delete_prefix(HEADER_PREFIX) }.freeze,
+        block: block
+      )
+    end
+
+    def span(*args, &block)
+      attrs = args.last.is_a?(Hash) ? args.pop : {}
+      name, label = *args
+      children = self.class.build(&block)
+      raise ArgumentError, "span #{name.inspect} has no columns or spans" if children.empty?
+      @nodes << Span.new(name: name, label: label, attrs: attrs.dup.freeze, children: children)
+    end
+  end
+end
