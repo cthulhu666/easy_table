@@ -50,6 +50,16 @@ class TableHelperTest < ActionView::TestCase
     )
   end
 
+  test "a column options hash shared by two columns keeps its header_ keys" do
+    shared = {class: "c", header_class: "h"}
+    concat(table_for(%w[foo]) do |t|
+      t.column :downcase, shared
+      t.column :upcase, shared
+    end)
+    assert_select "thead th.h", 2
+    assert_equal({class: "c", header_class: "h"}, shared)
+  end
+
   test "a table has 'easy' class" do
     render_simple_table
     assert_select "table.easy"

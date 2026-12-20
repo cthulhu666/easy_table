@@ -11,13 +11,9 @@ module EasyTable
         @label = label
         @template = template
         @block = block
-        @opts = opts
-        header_opts = @opts.select { |k, _v| k =~ /^header_.*/ }
-        header_opts.each { |k, _v| @opts.delete(k) }
-        @header_opts = header_opts.each_with_object({}) do |e, h|
-          k, v = *e
-          h[k[7..]] = v
-        end
+        header_opts = opts.select { |k, _v| k =~ /^header_.*/ }
+        @opts = opts.except(*header_opts.keys)
+        @header_opts = header_opts.transform_keys { |k| k[7..] }
       end
 
       def head
