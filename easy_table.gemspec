@@ -8,8 +8,7 @@ Gem::Specification.new do |gem|
   gem.homepage = "https://github.com/cthulhu666/easy_table"
   gem.required_ruby_version = ">= 3.2"
 
-  gem.files = `git ls-files`.split($\)
-  gem.executables = gem.files.grep(%r{^bin/}).map { |f| File.basename(f) }
+  gem.files = Dir["lib/**/*.rb", "README.md", "LICENSE", "CHANGELOG.md"]
   gem.name = "easy_table"
   gem.require_paths = ["lib"]
   gem.version = EasyTable::VERSION
