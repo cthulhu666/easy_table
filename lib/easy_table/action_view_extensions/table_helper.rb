@@ -10,4 +10,4 @@ module EasyTable
   end
 end
 
-ActionView::Base.send :include, EasyTable::ActionViewExtensions::TableHelper
+ActiveSupport.on_load(:action_view) { include EasyTable::ActionViewExtensions::TableHelper }
