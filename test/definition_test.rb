@@ -90,6 +90,12 @@ class DefinitionTest < ActiveSupport::TestCase
     assert_equal [nil, nil, nil], results
   end
 
+  test "a proc as a column or span label raises ArgumentError" do
+    assert_raises(ArgumentError) { build { |t| t.column :a, ->(r) { r } } }
+    assert_raises(ArgumentError) { build { |t| t.column :a, proc {}, class: "c" } }
+    assert_raises(ArgumentError) { build { |t| t.span(:s, -> {}) { |s| s.column :a } } }
+  end
+
   test "a column name that is not a Symbol or String raises ArgumentError naming it" do
     [nil, 1, [:a]].each do |name|
       error = assert_raises(ArgumentError) { build { |t| t.column name } }

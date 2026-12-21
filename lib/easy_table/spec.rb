@@ -35,6 +35,7 @@ module EasyTable
         label = label_or_opts
       end
       raise ArgumentError, "column #{name.inspect} options #{opts.inspect} must be a Hash" unless opts.is_a?(Hash)
+      reject_proc_label(label, "column #{name.inspect}")
       header_attrs = opts.select { |k, _v| k.to_s.start_with?(HEADER_PREFIX) }
       reject_procs(header_attrs, "header option")
       attrs = opts.except(*header_attrs.keys)
@@ -52,6 +53,7 @@ module EasyTable
       attrs = args.last.is_a?(Hash) ? args.pop : {}
       name, label, *extra = *args
       raise ArgumentError, "span takes a name, a label and options; unexpected #{extra.map(&:inspect).join(", ")}" unless extra.empty?
+      reject_proc_label(label, "span #{name.inspect}")
       children = self.class.build(&block)
       raise ArgumentError, "span #{name.inspect} has no columns or spans" if children.empty?
       reject_procs(attrs, "span option")
@@ -60,6 +62,10 @@ module EasyTable
     end
 
     private
+
+    def reject_proc_label(label, owner)
+      raise ArgumentError, "#{owner} label is a proc; a label is text" if label.is_a?(Proc)
+    end
 
     # A header has no record to call a proc with.
     def reject_procs(attrs, kind)

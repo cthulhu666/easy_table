@@ -233,6 +233,14 @@ class TableHelperTest < ActionView::TestCase
     end
   end
 
+  test "a proc in a table option other than tr_ raises ArgumentError naming the key" do
+    error = assert_raises(ArgumentError) { table_for([Person.new(1)], class: ->(r) { r }) { |t| t.column :id } }
+    assert_includes error.message, ":class"
+    error = assert_raises(ArgumentError) { table_for([Person.new(1)], "data-x" => proc {}) { |t| t.column :id } }
+    assert_includes error.message, ":\"data-x\""
+    assert_includes table_for([Person.new(1)], tr_class: ->(r) { "r" }) { |t| t.column :id }, 'class="r"'
+  end
+
   test "table_for without a block or without columns raises ArgumentError" do
     [[Person.new(1)], []].each do |collection|
       error = assert_raises(ArgumentError) { table_for(collection) }
