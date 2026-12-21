@@ -7,6 +7,7 @@ Gem::Specification.new do |gem|
   gem.summary = "HTML tables made easy for Rails views"
   gem.homepage = "https://github.com/cthulhu666/easy_table"
   gem.required_ruby_version = ">= 3.2"
+  gem.metadata = {"rubygems_mfa_required" => "true"}
 
   gem.files = Dir["lib/**/*.rb", "README.md", "LICENSE", "CHANGELOG.md"]
   gem.name = "easy_table"

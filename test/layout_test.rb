@@ -38,13 +38,13 @@ class LayoutTest < ActiveSupport::TestCase
 
   test "header rows: one row per depth, colspan counts leaves under a span" do
     rows = EasyTable::Layout.header_rows(nested, label: label)
-    assert_equal [
+    assert_equal([
       %w[span1 span4 COL7],
       %w[span2 span3 COL5 COL6],
       %w[COL1 COL2 COL3 COL4]
-    ], rows.map { |row| row.map(&:label) }
-    assert_equal [4, 2, nil], rows[0].map { |h| h.attrs[:colspan] }
-    assert_equal [2, 2, nil, nil], rows[1].map { |h| h.attrs[:colspan] }
+    ], rows.map { |row| row.map(&:label) })
+    assert_equal([4, 2, nil], rows[0].map { |h| h.attrs[:colspan] })
+    assert_equal([2, 2, nil, nil], rows[1].map { |h| h.attrs[:colspan] })
     assert_equal "col", rows[0][0].attrs[:scope]
   end
 
@@ -125,7 +125,7 @@ class LayoutTest < ActiveSupport::TestCase
       t.span(:s) { |s| s.column :c }
     end
     row = EasyTable::Layout.header_rows(n, label: label).first
-    assert_equal [1, 5, nil], row.map { |h| h.attrs["rowspan"] }
+    assert_equal([1, 5, nil], row.map { |h| h.attrs["rowspan"] })
     assert_equal "h", row[1].attrs["class"]
   end
 
