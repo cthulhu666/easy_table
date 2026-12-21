@@ -39,20 +39,13 @@ module EasyTable
     end
 
     def td(column, record)
+      # Rails' rule: the block writes output or returns a String; any other value is an empty cell.
       content = if column.block
-        returned = nil
-        captured = @view.capture { returned = column.block.call(record) }
-        captured.presence || returned_text(returned)
+        @view.capture { column.block.call(record) }
       else
         record.public_send(column.name).to_s
       end
       @view.content_tag(:td, content, Layout.cell_attrs(column, record))
-    end
-
-    # `capture` drops a non-String return value; use it when nothing was written.
-    # nil, booleans and collections (an ERB loop returns its array) are not content.
-    def returned_text(value)
-      (value.nil? || value == true || value == false || value.is_a?(Enumerable)) ? "" : value.to_s
     end
 
     def label(name)

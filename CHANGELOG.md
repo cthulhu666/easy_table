@@ -20,9 +20,8 @@ Breaking: the gem no longer guesses from the controller or the record class.
 - A span with no columns or spans, or a span without a block, raises `ArgumentError`.
 - Column values are read with `public_send`. A private method now raises `NoMethodError`.
 - `table_for` with no block, or a block that defines no columns, raises `ArgumentError`.
-- A column block that returns a non-String (`{ |p| p.id + 1 }`) and writes nothing now renders
-  the returned value. It used to render an empty cell. `nil`, `true`, `false` and collections
-  (an ERB loop returns its array) render an empty cell.
+- A column block follows Rails `capture`: it writes to the template or returns a String. Any
+  other return value (`{ |p| p.id + 1 }`) gives an empty cell; use `.to_s`.
 - A span's own `scope:` option now wins over the default `scope="col"`. `colspan` is always
   computed.
 - A proc in a `header_*` or span option raises `ArgumentError`. It used to print as text. Procs
