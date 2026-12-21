@@ -177,4 +177,14 @@ class TableHelperTest < ActionView::TestCase
     render_nested_spans_table
     assert_select "table thead th", count: 11
   end
+
+  test "a column block returning a non-String and writing nothing renders its value" do
+    concat(table_for([Person.new(1)]) { |t| t.column(:id) { |p| p.id + 1 } })
+    assert_select "tbody td", text: "2"
+  end
+
+  test "a column block that writes output ignores its return value" do
+    concat(table_for([Person.new(1)]) { |t| t.column(:id) { |p| concat("written") && 99 } })
+    assert_select "tbody td", text: "written"
+  end
 end
