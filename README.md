@@ -11,7 +11,7 @@ A Rails view helper, `table_for`, that builds an HTML table from a collection an
 gem "easy_table"
 ```
 
-Requires Ruby >= 3.2 and Rails (actionview, activesupport) 7.2 or newer.
+Requires Ruby >= 3.2 and Rails (actionview, activesupport) 7.2 to 8.x; Rails 9 is allowed once it is tested.
 
 ## Usage
 

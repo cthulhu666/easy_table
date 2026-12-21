@@ -13,7 +13,7 @@ Breaking: the gem no longer guesses from the controller or the record class.
   overrides it.
 - A column block receives only the record. The second argument is gone.
 
-- Requires Ruby >= 3.2 and Rails (actionview, activesupport) 7.2 or newer.
+- Requires Ruby >= 3.2 and Rails (actionview, activesupport) 7.2 to 8.x; Rails 9 is allowed once it is tested.
 - The helper loads lazily through `ActiveSupport.on_load(:action_view)`.
 - The `rubytree` dependency is gone.
 - `table_for` and `column` no longer mutate the options hash you pass.
