@@ -10,5 +10,5 @@ Delete each step when it lands. Last release: 0.0.10 (2018).
 
 ## Steps
 
-7. **Publish 1.0.0 to RubyGems — Kuba's call.** The version is bumped; the CHANGELOG entry is
+7. **Publish 1.0.0 to RubyGems.** The version is bumped; the CHANGELOG entry is
    still marked unreleased.

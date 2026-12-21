@@ -66,7 +66,7 @@ table's own structure (colspan, rowspan) is fine.
 
 ## Definition of Ready
 
-1. Non-trivial change: a short overview approved by Kuba before editing.
+1. Non-trivial change: a short overview approved by the maintainer before editing.
 2. New feature: a failing test exists and fails for the right reason.
 3. Bug fix: a regression test reproduces the defect.
 4. Editing a file with test gaps: one new test that closes a gap in it.
@@ -93,7 +93,7 @@ table's own structure (colspan, rowspan) is fine.
 1. Small, reviewable changes. Do not mix a refactor with a behaviour change.
 2. Fix root causes over workarounds when the root cause is tractable.
 3. Update docs and tests in the same change as the behaviour.
-4. Do not add a runtime dependency without Kuba's approval.
+4. Do not add a runtime dependency without the maintainer's approval.
 
 ## Commits, PRs, Comments
 
@@ -101,7 +101,7 @@ table's own structure (colspan, rowspan) is fine.
 why, not what the diff shows; most changes do not need one.
 
 **PRs**: feature branch, `gh pr create --base master --fill`. The PR body is the commit message.
-Leave the PR open: merging is Kuba's call. Never enable auto-merge.
+Leave the PR open: the maintainer merges. Never enable auto-merge.
 
 **Comments** state the invariant (what must hold, and what breaks if not), in the present tense.
 Not history; git has that. Prefer a good name over a comment. Do not restate the code.
