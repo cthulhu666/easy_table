@@ -201,4 +201,12 @@ class TableHelperTest < ActionView::TestCase
     assert_select "thead th", text: "Human name"
     assert_select "tbody tr.row"
   end
+
+  test "table_for without a block or without columns raises ArgumentError" do
+    [[Person.new(1)], []].each do |collection|
+      error = assert_raises(ArgumentError) { table_for(collection) }
+      assert_includes error.message, "at least one column"
+      assert_raises(ArgumentError) { table_for(collection) { |t| } }
+    end
+  end
 end

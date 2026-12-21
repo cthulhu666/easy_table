@@ -14,6 +14,7 @@ module EasyTable
           nil
         end.to_s
         raise ArgumentError, "text in table_for block outside a column: #{stray.strip.inspect}" if stray.present?
+        raise ArgumentError, "table_for needs at least one column" if nodes.empty?
         EasyTable::Renderer.new(self, nodes, collection, options).render
       end
     end
