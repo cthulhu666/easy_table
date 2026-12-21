@@ -58,6 +58,12 @@ A span always has children; a column is always a leaf. Shape the types so the re
 "what if this span is empty?". When a `case` classifies the node kinds, list every kind; no
 catch-all `else` whose answer is only right for today's kinds.
 
+### 5. Explicit over implicit
+
+The caller states what they want: labels, the model for i18n, row ids. The gem does not infer
+them from the controller, the record class, or other context. Behaviour derived only from the
+table's own structure (colspan, rowspan) is fine.
+
 ## Definition of Ready
 
 1. Non-trivial change: a short overview approved by Kuba before editing.
