@@ -73,22 +73,21 @@ class LayoutTest < ActiveSupport::TestCase
     assert_equal({"class" => "fun", "foo" => 1}, row)
   end
 
-  test "row id: Struct uses the class name and id" do
-    attrs = EasyTable::Layout.row_attrs(CharPerson.new(3), {})
-    assert_equal({id: "charperson-3"}, attrs)
+  test "row attrs: no id unless the caller passes one" do
+    assert_equal({}, EasyTable::Layout.row_attrs(CharPerson.new(3), {}))
+    assert_equal({}, EasyTable::Layout.row_attrs(Named.new, {}))
   end
 
-  test "row id: model_name and to_param" do
-    assert_equal({id: "widget-7"}, EasyTable::Layout.row_attrs(Named.new, {}))
-  end
-
-  test "row id: none for an object without model_name or id" do
-    assert_equal({}, EasyTable::Layout.row_attrs("foo", {}))
-  end
-
-  test "row attrs evaluate procs on the record and add the id last" do
+  test "row attrs evaluate procs on the record" do
     attrs = EasyTable::Layout.row_attrs(CharPerson.new(3, "Al"), {class: ->(r) { r.name.downcase }, x: "y"})
-    assert_equal({class: "al", x: "y", id: "charperson-3"}, attrs)
+    assert_equal({class: "al", x: "y"}, attrs)
+  end
+
+  test "row attrs: tr_id is a value or a proc" do
+    _, row = EasyTable::Layout.split_options(tr_id: ->(r) { "p-#{r.id}" })
+    assert_equal({"id" => "p-3"}, EasyTable::Layout.row_attrs(CharPerson.new(3), row))
+    _, row = EasyTable::Layout.split_options(tr_id: "fixed")
+    assert_equal({"id" => "fixed"}, EasyTable::Layout.row_attrs(CharPerson.new(3), row))
   end
 
   test "cell attrs evaluate procs on the record and leave the column alone" do

@@ -33,9 +33,7 @@ module EasyTable
     end
 
     def row_attrs(record, attrs)
-      evaluated = eval_procs(attrs, record)
-      id = row_id(record)
-      id ? evaluated.merge(id: id) : evaluated
+      eval_procs(attrs, record)
     end
 
     def cell_attrs(column, record)
@@ -65,16 +63,5 @@ module EasyTable
       attrs.transform_values { |v| v.is_a?(Proc) ? v.call(record) : v }
     end
     private_class_method :eval_procs
-
-    def row_id(record)
-      klass = record.class
-      id = if klass.respond_to?(:model_name)
-        "#{klass.model_name.to_s.parameterize}-#{record.to_param}"
-      elsif record.respond_to?(:id)
-        "#{klass.name.to_s.parameterize}-#{record.id}"
-      end
-      id if id.present?
-    end
-    private_class_method :row_id
   end
 end
