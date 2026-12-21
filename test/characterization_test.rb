@@ -62,7 +62,7 @@ class CharacterizationTest < ActionView::TestCase
         s.column :surname, "Surname"
       end
     end)
-    assert_equal '<table><thead><tr><th>Name</th><th colspan="1" scope="col">Personal</th></tr><tr><th>Surname</th></tr></thead><tbody><tr><td>John</td><td>Doe</td></tr><tr><td>Alice</td><td>Cooper</td></tr></tbody></table>',
+    assert_equal '<table><thead><tr><th rowspan="2">Name</th><th colspan="1" scope="col">Personal</th></tr><tr><th>Surname</th></tr></thead><tbody><tr><td>John</td><td>Doe</td></tr><tr><td>Alice</td><td>Cooper</td></tr></tbody></table>',
       output_buffer.to_s
   end
 
@@ -108,7 +108,7 @@ class CharacterizationTest < ActionView::TestCase
       end
       t.column :col7, header_rowspan: 3
     end)
-    assert_equal '<table><thead><tr><th colspan="4" scope="col">span1</th><th colspan="2" scope="col">span4</th><th rowspan="3">col7</th></tr><tr><th colspan="2" scope="col">span2</th><th colspan="2" scope="col">span3</th><th>col5</th><th>col6</th></tr><tr><th>col1</th><th>col2</th><th>col3</th><th>col4</th></tr></thead><tbody></tbody></table>',
+    assert_equal '<table><thead><tr><th colspan="4" scope="col">span1</th><th colspan="2" scope="col">span4</th><th rowspan="3">col7</th></tr><tr><th colspan="2" scope="col">span2</th><th colspan="2" scope="col">span3</th><th rowspan="2">col5</th><th rowspan="2">col6</th></tr><tr><th>col1</th><th>col2</th><th>col3</th><th>col4</th></tr></thead><tbody></tbody></table>',
       output_buffer.to_s
   end
 end

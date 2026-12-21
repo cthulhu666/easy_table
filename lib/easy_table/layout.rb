@@ -9,6 +9,7 @@ module EasyTable
 
     TR_PREFIX = "tr_".freeze
     MODEL_KEY = :model
+    ROWSPAN = "rowspan".freeze
 
     module_function
 
@@ -28,10 +29,14 @@ module EasyTable
       end
     end
 
-    # One row per depth, left to right. No automatic rowspan.
+    # One row per depth, left to right. A column above the last row gets a
+    # `rowspan` down to it, so every column header ends on the last row. A
+    # `header_rowspan` on the column wins.
     def header_rows(nodes, label:)
-      levels = Enumerator.produce(nodes) { |level| level.flat_map { |node| children(node) } }
-      levels.take_while(&:any?).map { |level| level.map { |node| header(node, label) } }
+      levels = Enumerator.produce(nodes) { |level| level.flat_map { |node| children(node) } }.take_while(&:any?)
+      levels.each_with_index.map do |level, depth|
+        level.map { |node| header(node, label, levels.size - depth) }
+      end
     end
 
     def row_attrs(record, attrs)
@@ -50,10 +55,12 @@ module EasyTable
     end
     private_class_method :children
 
-    def header(node, label)
+    def header(node, label, rows_left)
       case node
       when Column
-        Header.new(label: node.label || label.call(node.name), attrs: node.header_attrs)
+        attrs = node.header_attrs
+        attrs = attrs.merge(ROWSPAN => rows_left) if rows_left > 1 && !attrs.key?(ROWSPAN)
+        Header.new(label: node.label || label.call(node.name), attrs: attrs)
       when Span
         text = node.label || node.name&.to_s
         Header.new(label: text, attrs: node.attrs.merge(colspan: leaves(node.children).size, scope: "col"))
