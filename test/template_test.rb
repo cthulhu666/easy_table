@@ -228,9 +228,6 @@ class TemplateTest < ActionView::TestCase
     assert_kind_of ArgumentError, error.cause
   end
 
-  # Today's behaviour, not a promise: the block body is not captured, so
-  # literal template text between the DSL calls is written to the page before
-  # the table. Whitespace only is harmless in HTML; other text shows up.
   test "erb: literal text in the DSL block raises" do
     source = <<~ERB
       <%= table_for(people) do |t| %>
