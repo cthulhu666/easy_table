@@ -39,8 +39,8 @@ class LayoutTest < ActiveSupport::TestCase
   test "header rows: one row per depth, colspan counts leaves under a span" do
     rows = EasyTable::Layout.header_rows(nested, label: label)
     assert_equal [
-      %w[SPAN1 SPAN4 COL7],
-      %w[SPAN2 SPAN3 COL5 COL6],
+      %w[span1 span4 COL7],
+      %w[span2 span3 COL5 COL6],
       %w[COL1 COL2 COL3 COL4]
     ], rows.map { |row| row.map(&:label) }
     assert_equal [4, 2, nil], rows[0].map { |h| h.attrs[:colspan] }
@@ -65,6 +65,38 @@ class LayoutTest < ActiveSupport::TestCase
     assert_equal({"class" => "h", "rowspan" => 2}, column.header_attrs)
     header = EasyTable::Layout.header_rows([column], label: label).first.first
     assert_equal({"class" => "h", "rowspan" => 2}, header.attrs)
+  end
+
+  test "header label: explicit label wins over the lookup, which gets the column name" do
+    n = nodes do |t|
+      t.column :a, "Given"
+      t.column :b
+    end
+    assert_equal ["Given", "B"], EasyTable::Layout.header_rows(n, label: label).first.map(&:label)
+  end
+
+  test "header label: a span title is used as is, never looked up" do
+    n = nodes do |t|
+      t.span(:title) { |s| s.column :a }
+      t.span("Plain", "Given") { |s| s.column :b }
+      t.span(nil) { |s| s.column :c }
+    end
+    assert_equal ["title", "Given", nil], EasyTable::Layout.header_rows(n, label: label).first.map(&:label)
+  end
+
+  test "header label: the lookup is any callable, e.g. a model's human_attribute_name" do
+    model = Class.new {
+      def self.human_attribute_name(name) = {name: "Full name"}.fetch(name)
+    }
+    n = nodes { |t| t.column :name }
+    header = EasyTable::Layout.header_rows(n, label: model.method(:human_attribute_name)).first.first
+    assert_equal "Full name", header.label
+  end
+
+  test "split_options drops model: from the table attrs" do
+    table, row = EasyTable::Layout.split_options(class: "easy", model: Object, tr_class: "fun")
+    assert_equal({class: "easy"}, table)
+    assert_equal({"class" => "fun"}, row)
   end
 
   test "split_options separates tr_ options and strips the prefix" do

@@ -134,13 +134,59 @@ class TemplateTest < ActionView::TestCase
     assert_select "tbody td.head", count: 0
   end
 
-  test "erb: I18n labels come from easy_table.<controller_name.singularize>.<column>" do
-    I18n.backend.store_translations(:en, easy_table: {test: {name: "Name"}})
-    render_erb(SIMPLE_ERB, people: [john])
-    assert_select "thead th:nth-child(1)", text: "Name"
-    assert_select "thead th:nth-child(2)", text: "surname"
-  ensure
-    I18n.backend.reload!
+  # Stands in for an ActiveModel class: `human_attribute_name` is all the helper calls.
+  class Translated
+    def self.human_attribute_name(name) = {name: "Full name"}.fetch(name, name.to_s.capitalize)
+  end
+
+  test "erb: model: gives headers from human_attribute_name, an explicit label wins" do
+    source = <<~ERB
+      <%= table_for(people, model: model) do |t| %>
+        <% t.column :name %>
+        <% t.column :surname, "Last name" %>
+        <% t.column :email %>
+      <% end %>
+    ERB
+    render_erb(source, people: [john], model: Translated)
+    assert_select "thead th:nth-child(1)", text: "Full name"
+    assert_select "thead th:nth-child(2)", text: "Last name"
+    assert_select "thead th:nth-child(3)", text: "Email"
+  end
+
+  test "erb: model: is not an HTML attribute" do
+    source = <<~ERB
+      <%= table_for(people, model: model, class: "people") do |t| %>
+        <% t.column :name %>
+      <% end %>
+    ERB
+    html = render_erb(source, people: [john], model: Translated)
+    assert_select "table.people"
+    assert_no_match(/model=/, html)
+  end
+
+  test "erb: without model: headers are the column names, spans use their title" do
+    source = <<~ERB
+      <%= table_for(people) do |t| %>
+        <% t.span :personal do |s| %>
+          <% s.column :name %>
+        <% end %>
+      <% end %>
+    ERB
+    render_erb(source, people: [john])
+    assert_select "thead tr:nth-child(1) th", text: "personal"
+    assert_select "thead tr:nth-child(2) th", text: "name"
+  end
+
+  test "erb: model: does not translate span titles" do
+    source = <<~ERB
+      <%= table_for(people, model: model) do |t| %>
+        <% t.span :name do |s| %>
+          <% s.column :surname %>
+        <% end %>
+      <% end %>
+    ERB
+    render_erb(source, people: [john], model: Translated)
+    assert_select "thead tr:nth-child(1) th", text: "name"
   end
 
   # Just what `dom_id` calls: `to_key` and `model_name.param_key`.
