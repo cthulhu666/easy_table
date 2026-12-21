@@ -34,6 +34,7 @@ module EasyTable
       else
         label = label_or_opts
       end
+      raise ArgumentError, "column #{name.inspect} options #{opts.inspect} must be a Hash" unless opts.is_a?(Hash)
       header_attrs = opts.select { |k, _v| k.to_s.start_with?(HEADER_PREFIX) }
       reject_procs(header_attrs, "header option")
       attrs = opts.except(*header_attrs.keys)
