@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.0.0 (unreleased)
+## 1.0.0 (2026-12-21)
 
 Breaking: the gem no longer guesses from the controller or the record class.
 
