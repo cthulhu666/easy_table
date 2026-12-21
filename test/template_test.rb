@@ -240,6 +240,31 @@ class TemplateTest < ActionView::TestCase
     assert_match(/literal/, error.cause.message)
   end
 
+  test "erb: an HTML comment in the DSL block is dropped" do
+    source = <<~ERB
+      <%= table_for(people) do |t| %>
+        <!-- names
+             and more -->
+        <% t.column :name %>
+      <% end %>
+    ERB
+    html = render_erb(source, people: [john])
+    assert_select "tbody td", text: "John"
+    assert_no_match(/<!--|names/, html)
+  end
+
+  test "erb: an HTML comment next to text still raises" do
+    source = <<~ERB
+      <%= table_for(people) do |t| %>
+        <!-- names --> literal
+        <% t.column :name %>
+      <% end %>
+    ERB
+    error = assert_raises(ActionView::Template::Error) { render_erb(source, people: [john]) }
+    assert_kind_of ArgumentError, error.cause
+    assert_match(/literal/, error.cause.message)
+  end
+
   test "erb: whitespace between DSL lines does not leak" do
     html = render_erb(SIMPLE_ERB, people: [john])
     assert_match(/\A<table>.*<\/table>\s*\z/m, html)
