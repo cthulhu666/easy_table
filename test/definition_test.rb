@@ -81,6 +81,15 @@ class DefinitionTest < ActiveSupport::TestCase
     end
   end
 
+  test "column and span return nil, not the builder's node list" do
+    results = []
+    build do |t|
+      results << t.column(:a)
+      results << t.span(:s) { |s| results << s.column(:b) }
+    end
+    assert_equal [nil, nil, nil], results
+  end
+
   test "a column name that is not a Symbol or String raises ArgumentError naming it" do
     [nil, 1, [:a]].each do |name|
       error = assert_raises(ArgumentError) { build { |t| t.column name } }
