@@ -15,7 +15,7 @@ class DefinitionTest < ActiveSupport::TestCase
   end
 
   test "column keeps its block" do
-    block = proc { |r, c| }
+    block = proc { |r| }
     assert_same block, build { |t| t.column :a, &block }.first.block
   end
 
