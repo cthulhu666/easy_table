@@ -96,6 +96,18 @@ class DefinitionTest < ActiveSupport::TestCase
     assert_raises(ArgumentError) { build { |t| t.span(:s, -> {}) { |s| s.column :a } } }
   end
 
+  test "a span name that is not nil, a Symbol or a String raises ArgumentError naming it" do
+    [1, [:a], Object].each do |name|
+      error = assert_raises(ArgumentError) { build { |t| t.span(name) { |s| s.column :a } } }
+      assert_includes error.message, name.inspect
+    end
+    assert_equal 3, build { |t|
+      t.span(nil) { |s| s.column :a }
+      t.span(:a) { |s| s.column :a }
+      t.span("a") { |s| s.column :a }
+    }.size
+  end
+
   test "a column name that is not a Symbol or String raises ArgumentError naming it" do
     [nil, 1, [:a]].each do |name|
       error = assert_raises(ArgumentError) { build { |t| t.column name } }
