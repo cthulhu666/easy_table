@@ -53,6 +53,7 @@ module EasyTable
       attrs = args.last.is_a?(Hash) ? args.pop : {}
       name, label, *extra = *args
       raise ArgumentError, "span takes a name, a label and options; unexpected #{extra.map(&:inspect).join(", ")}" unless extra.empty?
+      raise ArgumentError, "span name #{name.inspect} must be nil, a Symbol or a String" unless name.nil? || name.is_a?(Symbol) || name.is_a?(String)
       reject_proc_label(label, "span #{name.inspect}")
       children = self.class.build(&block)
       raise ArgumentError, "span #{name.inspect} has no columns or spans" if children.empty?
