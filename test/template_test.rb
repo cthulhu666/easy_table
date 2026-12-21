@@ -256,6 +256,17 @@ class TemplateTest < ActionView::TestCase
     assert_no_match(/<b>.*<table>/m, html)
   end
 
+  test "erb: a column block whose loop prints nothing renders an empty cell" do
+    source = <<~ERB
+      <%= table_for(people) do |t| %>
+        <% t.column(:name) do |p| %><% p.tags.each do |tag| %><%= tag %><% end %><% end %>
+      <% end %>
+    ERB
+    tagged = Struct.new(:tags).new([])
+    render_erb(source, people: [tagged])
+    assert_select "tbody td:empty", count: 1
+  end
+
   test "erb: the column block receives only the record" do
     source = <<~ERB
       <%= table_for(people) do |t| %>
