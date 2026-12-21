@@ -25,7 +25,7 @@ buffer, `capture`, I18n.
   Keep it thin; no logic that a test of the core could cover.
 - Anything the core needs from the outside world (a label lookup) comes in as an argument — a
   value or a callable — never reached for.
-- User blocks (`column(:x) { |record, column| ... }`) write to the view buffer. The core carries
+- User blocks (`column(:x) { |record| ... }`) write to the view buffer. The core carries
   them as opaque values; only the renderer calls them, inside `capture`.
 
 ```ruby
