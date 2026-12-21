@@ -48,7 +48,8 @@ module EasyTable
 
     def span(*args, &block)
       attrs = args.last.is_a?(Hash) ? args.pop : {}
-      name, label = *args
+      name, label, *extra = *args
+      raise ArgumentError, "span takes a name, a label and options; unexpected #{extra.map(&:inspect).join(", ")}" unless extra.empty?
       children = self.class.build(&block)
       raise ArgumentError, "span #{name.inspect} has no columns or spans" if children.empty?
       reject_procs(attrs, "span option")
