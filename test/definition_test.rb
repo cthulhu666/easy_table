@@ -67,4 +67,15 @@ class DefinitionTest < ActiveSupport::TestCase
   test "a proc in a column option is allowed" do
     assert_equal 1, build { |t| t.column :a, class: ->(r) { r } }.size
   end
+
+  test "a column name that is not a Symbol or String raises ArgumentError naming it" do
+    [nil, 1, [:a]].each do |name|
+      error = assert_raises(ArgumentError) { build { |t| t.column name } }
+      assert_includes error.message, name.inspect
+    end
+    assert_equal 2, build { |t|
+      t.column :a
+      t.column "b"
+    }.size
+  end
 end
