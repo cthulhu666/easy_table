@@ -89,7 +89,7 @@ class TemplateTest < ActionView::TestCase
     assert_select "table > thead > tr > th", count: 2
     assert_select "thead th:nth-child(1)", text: "name"
     assert_select "thead th:nth-child(2)", text: "surname"
-    assert_select "tbody > tr#charperson-1 > td", count: 2
+    assert_select "tbody > tr > td", count: 2
     assert_select "tbody td:nth-child(1)", text: "John"
     assert_select "tbody td:nth-child(2)", text: "Doe"
   end
@@ -98,11 +98,11 @@ class TemplateTest < ActionView::TestCase
     render_erb(CLASSES_ERB, people: [john, alice])
     assert_select "table.people"
     assert_select "tbody tr", count: 2
-    assert_select "tr#charperson-1 td.name", text: "john"
-    assert_select "tr#charperson-1 td.surname", text: "DOE"
-    assert_select "tr#charperson-1 td.long", count: 0
-    assert_select "tr#charperson-2 td.name", text: "alice"
-    assert_select "tr#charperson-2 td.surname.long", text: "COOPER"
+    assert_select "tbody tr:nth-child(1) td.name", text: "john"
+    assert_select "tbody tr:nth-child(1) td.surname", text: "DOE"
+    assert_select "tbody tr:nth-child(1) td.long", count: 0
+    assert_select "tbody tr:nth-child(2) td.name", text: "alice"
+    assert_select "tbody tr:nth-child(2) td.surname.long", text: "COOPER"
   end
 
   test "erb: spans" do
@@ -141,6 +141,35 @@ class TemplateTest < ActionView::TestCase
     assert_select "thead th:nth-child(2)", text: "surname"
   ensure
     I18n.backend.reload!
+  end
+
+  # Just what `dom_id` calls: `to_key` and `model_name.param_key`.
+  class Record
+    ModelName = Struct.new(:param_key)
+
+    def initialize(id, name) = (@id, @name = id, name)
+
+    attr_reader :name
+
+    def to_key = [@id]
+
+    def model_name = ModelName.new("person")
+  end
+
+  test "erb: rows have no id by default" do
+    render_erb(SIMPLE_ERB, people: [john])
+    assert_select "tbody tr[id]", count: 0
+  end
+
+  test "erb: tr_id with dom_id" do
+    source = <<~ERB
+      <%= table_for(people, tr_id: ->(person) { dom_id(person) }) do |t| %>
+        <% t.column :name %>
+      <% end %>
+    ERB
+    render_erb(source, people: [Record.new(1, "John"), Record.new(2, "Alice")])
+    assert_select "tbody tr#person_1 td", text: "John"
+    assert_select "tbody tr#person_2 td", text: "Alice"
   end
 
   test "erb: an empty span raises ArgumentError (wrapped in Template::Error)" do
@@ -198,14 +227,14 @@ class TemplateTest < ActionView::TestCase
     render_haml(SIMPLE_HAML, people: [john])
     assert_select "thead th", count: 2
     assert_select "thead th:nth-child(1)", text: "name"
-    assert_select "tbody tr#charperson-1 td:nth-child(2)", text: "Doe"
+    assert_select "tbody tr:nth-child(1) td:nth-child(2)", text: "Doe"
   end
 
   test "haml: classes and procs" do
     render_haml(CLASSES_HAML, people: [john, alice])
     assert_select "table.people"
-    assert_select "tr#charperson-1 td.name", text: "john"
-    assert_select "tr#charperson-2 td.surname.long", text: "COOPER"
+    assert_select "tbody tr:nth-child(1) td.name", text: "john"
+    assert_select "tbody tr:nth-child(2) td.surname.long", text: "COOPER"
   end
 
   test "haml: spans" do

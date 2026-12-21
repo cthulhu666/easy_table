@@ -15,5 +15,5 @@ class ActionView::TestCase
   include EasyTable::ActionViewExtensions::TableHelper
 end
 
-# Top-level, so row ids are stable (`charperson-<id>`).
+# Top-level, so the class name is stable.
 CharPerson = Struct.new(:id, :name, :surname, :email, :phone)

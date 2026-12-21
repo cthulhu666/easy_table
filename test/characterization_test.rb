@@ -17,7 +17,7 @@ class CharacterizationTest < ActionView::TestCase
       t.column :name
       t.column :surname
     end)
-    assert_equal '<table><thead><tr><th>name</th><th>surname</th></tr></thead><tbody><tr id="charperson-1"><td>John</td><td>Doe</td></tr><tr id="charperson-2"><td>Alice</td><td>Cooper</td></tr></tbody></table>',
+    assert_equal "<table><thead><tr><th>name</th><th>surname</th></tr></thead><tbody><tr><td>John</td><td>Doe</td></tr><tr><td>Alice</td><td>Cooper</td></tr></tbody></table>",
       output_buffer.to_s
   end
 
@@ -26,7 +26,7 @@ class CharacterizationTest < ActionView::TestCase
       t.column(:name, class: "name") { |person| person.name.downcase }
       t.column(:surname, class: ->(person) { ["surname", person.surname.length > 5 && "long"].compact }) { |person| person.surname.upcase }
     end)
-    assert_equal '<table class="people"><thead><tr><th>name</th><th>surname</th></tr></thead><tbody><tr id="charperson-1"><td class="name">john</td><td class="surname">DOE</td></tr><tr id="charperson-2"><td class="name">alice</td><td class="surname long">COOPER</td></tr></tbody></table>',
+    assert_equal '<table class="people"><thead><tr><th>name</th><th>surname</th></tr></thead><tbody><tr><td class="name">john</td><td class="surname">DOE</td></tr><tr><td class="name">alice</td><td class="surname long">COOPER</td></tr></tbody></table>',
       output_buffer.to_s
   end
 
@@ -41,7 +41,7 @@ class CharacterizationTest < ActionView::TestCase
         s.column :phone
       end
     end)
-    assert_equal '<table><thead><tr><th colspan="2" scope="col">personal data</th><th colspan="2" scope="col">contact data</th></tr><tr><th>name</th><th>surname</th><th>email</th><th>phone</th></tr></thead><tbody><tr id="charperson-1"><td>John</td><td>Doe</td><td>john.doe@gmail.com</td><td>123456789</td></tr><tr id="charperson-2"><td>Alice</td><td>Cooper</td><td>alice@example.com</td><td>987654321</td></tr></tbody></table>',
+    assert_equal '<table><thead><tr><th colspan="2" scope="col">personal data</th><th colspan="2" scope="col">contact data</th></tr><tr><th>name</th><th>surname</th><th>email</th><th>phone</th></tr></thead><tbody><tr><td>John</td><td>Doe</td><td>john.doe@gmail.com</td><td>123456789</td></tr><tr><td>Alice</td><td>Cooper</td><td>alice@example.com</td><td>987654321</td></tr></tbody></table>',
       output_buffer.to_s
   end
 
@@ -52,7 +52,7 @@ class CharacterizationTest < ActionView::TestCase
       t.column :name
       t.column :surname
     end)
-    assert_equal '<table><thead><tr><th>Name</th><th>Surname</th></tr></thead><tbody><tr id="charperson-1"><td>John</td><td>Doe</td></tr><tr id="charperson-2"><td>Alice</td><td>Cooper</td></tr></tbody></table>',
+    assert_equal "<table><thead><tr><th>Name</th><th>Surname</th></tr></thead><tbody><tr><td>John</td><td>Doe</td></tr><tr><td>Alice</td><td>Cooper</td></tr></tbody></table>",
       output_buffer.to_s
   end
 
@@ -63,7 +63,7 @@ class CharacterizationTest < ActionView::TestCase
         s.column :surname, "Surname"
       end
     end)
-    assert_equal '<table><thead><tr><th>Name</th><th colspan="1" scope="col">Personal</th></tr><tr><th>Surname</th></tr></thead><tbody><tr id="charperson-1"><td>John</td><td>Doe</td></tr><tr id="charperson-2"><td>Alice</td><td>Cooper</td></tr></tbody></table>',
+    assert_equal '<table><thead><tr><th>Name</th><th colspan="1" scope="col">Personal</th></tr><tr><th>Surname</th></tr></thead><tbody><tr><td>John</td><td>Doe</td></tr><tr><td>Alice</td><td>Cooper</td></tr></tbody></table>',
       output_buffer.to_s
   end
 
@@ -87,7 +87,7 @@ class CharacterizationTest < ActionView::TestCase
         s.column :phone
       end
     end)
-    assert_equal '<table><thead><tr><th colspan="2" scope="col">names</th><th colspan="2" scope="col">contact_data</th></tr><tr><th class="name_head">name</th><th>surname</th><th>email</th><th>phone</th></tr></thead><tbody><tr id="charperson-1"><td class="name">John</td><td><span>Doe</span></td><td class="foo bar gmail">john.doe@gmail.com</td><td>123456789</td></tr><tr id="charperson-2"><td class="name">Alice</td><td><span>Cooper</span></td><td class="foo bar">alice@example.com</td><td>987654321</td></tr></tbody></table>',
+    assert_equal '<table><thead><tr><th colspan="2" scope="col">names</th><th colspan="2" scope="col">contact_data</th></tr><tr><th class="name_head">name</th><th>surname</th><th>email</th><th>phone</th></tr></thead><tbody><tr><td class="name">John</td><td><span>Doe</span></td><td class="foo bar gmail">john.doe@gmail.com</td><td>123456789</td></tr><tr><td class="name">Alice</td><td><span>Cooper</span></td><td class="foo bar">alice@example.com</td><td>987654321</td></tr></tbody></table>',
       output_buffer.to_s
   end
 

@@ -103,10 +103,9 @@ class TableHelperTest < ActionView::TestCase
     assert_equal "<th>upcase</th>", headers[1].to_s
   end
 
-  test "a complex table has rows with proper id attributes" do
+  test "a complex table has rows without id attributes" do
     render_complex_table
-    assert_select "table tbody tr#tablehelpertest-person-1"
-    assert_select "table tbody tr#tablehelpertest-person-2"
+    assert_select "table tbody tr[id]", count: 0
   end
 
   test "a complex table has 2 th-s in thead's first row'" do
