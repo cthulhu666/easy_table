@@ -21,23 +21,21 @@ The examples assume `@people` holds `Person` records with `id`, `name`, `surname
 Only DSL calls go inside the `table_for` block. Whitespace there is dropped; any other text
 raises `ArgumentError`.
 
-### Columns
+Examples are in ERB. The helper works the same in Haml:
 
-ERB:
+```haml
+= table_for(@people) do |t|
+  - t.column :name
+  - t.column :surname
+```
+
+### Columns
 
 ```erb
 <%= table_for(@people) do |t| %>
   <% t.column :name %>
   <% t.column :surname %>
 <% end %>
-```
-
-Haml:
-
-```haml
-= table_for(@people) do |t|
-  - t.column :name
-  - t.column :surname
 ```
 
 Output for one person, John Doe:
@@ -51,23 +49,11 @@ Output for one person, John Doe:
 
 ### Column blocks and attributes
 
-ERB:
-
 ```erb
 <%= table_for(@people, class: "people") do |t| %>
   <% t.column :name, class: "name" do |person| %><%= person.name.downcase %><% end %>
   <% t.column :surname, class: ->(person) { ["surname", person.surname.length > 5 && "long"].compact } do |person| %><%= person.surname.upcase %><% end %>
 <% end %>
-```
-
-Haml:
-
-```haml
-= table_for(@people, class: "people") do |t|
-  - t.column :name, class: "name" do |person|
-    = person.name.downcase
-  - t.column :surname, class: ->(person) { ["surname", person.surname.length > 5 && "long"].compact } do |person|
-    = person.surname.upcase
 ```
 
 Output for John Doe and Alice Cooper:
@@ -87,19 +73,10 @@ Output for John Doe and Alice Cooper:
 Rows get no `id` unless you pass `tr_id:`, a value or a proc like any `tr_` option. `dom_id` is
 available in the proc inside a view:
 
-ERB:
-
 ```erb
 <%= table_for(@people, tr_id: ->(person) { dom_id(person) }) do |t| %>
   <% t.column :name %>
 <% end %>
-```
-
-Haml:
-
-```haml
-= table_for(@people, tr_id: ->(person) { dom_id(person) }) do |t|
-  - t.column :name
 ```
 
 Output for John Doe (id 1):
@@ -109,8 +86,6 @@ Output for John Doe (id 1):
 ```
 
 ### Spans
-
-ERB:
 
 ```erb
 <%= table_for(@people) do |t| %>
@@ -123,18 +98,6 @@ ERB:
     <% s.column :phone %>
   <% end %>
 <% end %>
-```
-
-Haml:
-
-```haml
-= table_for(@people) do |t|
-  - t.span "personal data" do |s|
-    - s.column :name
-    - s.column :surname
-  - t.span "contact data" do |s|
-    - s.column :email
-    - s.column :phone
 ```
 
 Output header (the body has four cells per row):
