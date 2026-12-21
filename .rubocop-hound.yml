@@ -1,0 +1,25 @@
+# Hound runs RuboCop with this file (see .hound.yml). Style and formatting are owned by
+# `standard` (`bundle exec standardrb`), which Hound cannot run, so those departments are off
+# here; Hound keeps the bug-finding ones.
+AllCops:
+  TargetRubyVersion: 3.2
+  NewCops: enable
+  SuggestExtensions: false
+
+Layout:
+  Enabled: false
+Style:
+  Enabled: false
+Metrics:
+  Enabled: false
+Naming:
+  Enabled: false
+
+# Tests pass empty blocks on purpose (e.g. to check that an empty span raises).
+Lint/EmptyBlock:
+  Exclude:
+    - "test/**/*"
+
+# Development dependencies live in the gemspec, so Appraisal gemfiles get them via `gemspec`.
+Gemspec/DevelopmentDependencies:
+  Enabled: false
