@@ -6,6 +6,7 @@ Gem::Specification.new do |gem|
   gem.description = "HTML tables made easy for Rails views"
   gem.summary = "HTML tables made easy for Rails views"
   gem.homepage = "https://github.com/cthulhu666/easy_table"
+  gem.license = "MIT"
   gem.required_ruby_version = ">= 3.2"
   gem.metadata = {"rubygems_mfa_required" => "true"}
 
@@ -23,5 +24,6 @@ Gem::Specification.new do |gem|
   gem.add_development_dependency "haml"
   gem.add_development_dependency "minitest"
   gem.add_development_dependency "rake"
-  gem.add_development_dependency "standard"
+  # standard minor releases add cops, so bumps are deliberate.
+  gem.add_development_dependency "standard", "~> 1.57.0"
 end
