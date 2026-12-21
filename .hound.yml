@@ -1,0 +1,5 @@
+# Hound cannot run `standard`; it runs RuboCop for bug-finding cops only.
+use_org_config: false
+rubocop:
+  version: 1.81.7
+  config_file: .rubocop-hound.yml
