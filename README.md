@@ -190,7 +190,9 @@ Span headers are never translated: the text is the explicit label, else the titl
 
 - A span with no columns or spans raises `ArgumentError`. So does a span called without a block.
 - `table_for` with no block, or a block that defines no columns, raises `ArgumentError`.
-- A column name that is not a Symbol or String raises `ArgumentError`.
+- A column name that is not a Symbol or String raises `ArgumentError`. So do column options that
+  are not a Hash.
+- A span called with more than a name, a label and options raises `ArgumentError`.
 - A proc in a `header_*` column option or in a span option raises `ArgumentError`.
 - Private methods are not read as column values: `NoMethodError`.
 
@@ -205,6 +207,8 @@ Raised inside a template, the error reaches you wrapped in `ActionView::Template
   pass labels. Without `model:` the header is the column name.
 - Span titles are no longer translated. Pass a label.
 - A column block gets only the record: `|record|`. The second argument is gone.
+- Any text other than whitespace or HTML comments inside the `table_for` block now raises
+  `ArgumentError`. It used to leak above the table. HTML comments are dropped.
 - Column headers above the last header row get `rowspan` automatically. Remove a hand-written
   `header_rowspan` that only did this; keep one that sets another value.
 
