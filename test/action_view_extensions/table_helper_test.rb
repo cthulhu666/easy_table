@@ -7,7 +7,7 @@ class TableHelperTest < ActionView::TestCase
     concat(table_for(%w[foo bar buzz], class: "easy", tr_class: "fun",
       tr_foo: ->(e) { e.length > 3 }) do |t|
              t.column :downcase
-             t.column(:upcase) { |e| e.upcase } # rubocop:disable Style/SymbolProc
+             t.column(:upcase) { |e| e.upcase }
            end)
   end
 
@@ -184,7 +184,7 @@ class TableHelperTest < ActionView::TestCase
   end
 
   test "a column block that writes output ignores its return value" do
-    concat(table_for([Person.new(1)]) { |t| t.column(:id) { |p| concat("written") && 99 } })
+    concat(table_for([Person.new(1)]) { |t| t.column(:id) { |_p| concat("written") && 99 } })
     assert_select "tbody td", text: "written"
   end
 
