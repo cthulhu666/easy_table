@@ -27,6 +27,7 @@ module EasyTable
     end
 
     def column(name, label_or_opts = nil, opts = {}, &block)
+      raise ArgumentError, "column name #{name.inspect} must be a Symbol or String" unless name.is_a?(Symbol) || name.is_a?(String)
       if label_or_opts.is_a?(Hash) && label_or_opts.extractable_options?
         label = nil
         opts = label_or_opts
