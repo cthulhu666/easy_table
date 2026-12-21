@@ -51,4 +51,20 @@ class DefinitionTest < ActiveSupport::TestCase
     error = assert_raises(ArgumentError) { build { |t| t.span(:nobody) } }
     assert_includes error.message, ":nobody"
   end
+
+  test "a proc in a header_ option raises ArgumentError naming the key" do
+    error = assert_raises(ArgumentError) { build { |t| t.column :a, header_class: ->(r) { r } } }
+    assert_includes error.message, "header_class"
+    error = assert_raises(ArgumentError) { build { |t| t.column :a, "L", header_title: proc {} } }
+    assert_includes error.message, "header_title"
+  end
+
+  test "a proc in a span option raises ArgumentError naming the key" do
+    error = assert_raises(ArgumentError) { build { |t| t.span(:s, class: ->(r) { r }) { |s| s.column :a } } }
+    assert_includes error.message, ":class"
+  end
+
+  test "a proc in a column option is allowed" do
+    assert_equal 1, build { |t| t.column :a, class: ->(r) { r } }.size
+  end
 end
