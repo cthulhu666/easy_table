@@ -209,6 +209,30 @@ class TableHelperTest < ActionView::TestCase
     assert_select "tbody tr.row"
   end
 
+  test "table_for options that are not a Hash raise ArgumentError naming them" do
+    ["x", 1, [:a]].each do |options|
+      error = assert_raises(ArgumentError) { table_for([Person.new(1)], options) { |t| t.column :id } }
+      assert_includes error.message, options.inspect
+    end
+  end
+
+  test "table_for collection that does not respond to each raises ArgumentError naming it" do
+    [nil, 1, Object].each do |collection|
+      error = assert_raises(ArgumentError) { table_for(collection) { |t| t.column :id } }
+      assert_includes error.message, collection.inspect
+    end
+  end
+
+  class EachOnly
+    def each(&block) = [1, 2].each(&block)
+  end
+
+  test "table_for accepts any collection that responds to each" do
+    [Set[1, 2], {1 => 2}.each, EachOnly.new].each do |collection|
+      assert_includes table_for(collection) { |t| t.column(:to_s) }, "<td>"
+    end
+  end
+
   test "table_for without a block or without columns raises ArgumentError" do
     [[Person.new(1)], []].each do |collection|
       error = assert_raises(ArgumentError) { table_for(collection) }

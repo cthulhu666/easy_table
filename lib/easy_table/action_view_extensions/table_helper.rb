@@ -4,6 +4,8 @@ module EasyTable
       HTML_COMMENT = /<!--.*?-->/m
 
       def table_for(collection, options = {}, &block)
+        raise ArgumentError, "table_for options #{options.inspect} must be a Hash" unless options.is_a?(Hash)
+        raise ArgumentError, "table_for collection #{collection.inspect} must respond to each" unless collection.respond_to?(:each)
         options = options.symbolize_keys
         if options.key?(:model) && !options[:model].respond_to?(:human_attribute_name)
           raise ArgumentError, "model: #{options[:model].inspect} does not respond to human_attribute_name"

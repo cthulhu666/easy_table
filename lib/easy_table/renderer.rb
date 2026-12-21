@@ -30,7 +30,7 @@ module EasyTable
 
     def tbody(columns, row_attrs)
       @view.content_tag(:tbody) do
-        @view.safe_join(@collection.map { |record|
+        @view.safe_join(@collection.to_enum(:each).map { |record|
           @view.content_tag(:tr, Layout.row_attrs(record, row_attrs)) do
             @view.safe_join(columns.map { |column| td(column, record) })
           end
