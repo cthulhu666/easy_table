@@ -291,4 +291,13 @@ class TemplateTest < ActionView::TestCase
     html = render_haml(SIMPLE_HAML, people: [john])
     assert_match(/\A<table>.*<\/table>\s*\z/m, html)
   end
+
+  test "erb: a column block that writes output still fills the cell" do
+    render_erb(<<~ERB, people: [john])
+      <%= table_for(people) do |t| %>
+        <% t.column(:name) do |p| %><b><%= p.name %></b><% end %>
+      <% end %>
+    ERB
+    assert_select "tbody td b", text: "John"
+  end
 end

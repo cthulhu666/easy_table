@@ -40,7 +40,10 @@ module EasyTable
 
     def td(column, record)
       content = if column.block
-        @view.capture { column.block.call(record) }
+        returned = nil
+        captured = @view.capture { returned = column.block.call(record) }
+        # `capture` drops a non-String return value; use it when nothing was written.
+        captured.presence || returned.to_s
       else
         record.public_send(column.name).to_s
       end
