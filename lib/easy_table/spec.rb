@@ -45,6 +45,7 @@ module EasyTable
         header_attrs: header_attrs.transform_keys { |k| k.to_s.delete_prefix(HEADER_PREFIX) }.freeze,
         block: block
       )
+      nil
     end
 
     def span(*args, &block)
@@ -55,6 +56,7 @@ module EasyTable
       raise ArgumentError, "span #{name.inspect} has no columns or spans" if children.empty?
       reject_procs(attrs, "span option")
       @nodes << Span.new(name: name, label: label, attrs: attrs.dup.freeze, children: children)
+      nil
     end
 
     private
