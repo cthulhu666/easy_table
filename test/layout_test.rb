@@ -48,6 +48,87 @@ class LayoutTest < ActiveSupport::TestCase
     assert_equal "col", rows[0][0].attrs[:scope]
   end
 
+  # Lays the header cells out as a browser would; => the grid of labels, nil where
+  # nothing covers a slot. Raises on an overlap.
+  def header_grid(rows)
+    grid = {}
+    rows.each_with_index do |row, r|
+      c = 0
+      row.each do |h|
+        c += 1 while grid.key?([r, c])
+        rowspan = (h.attrs["rowspan"] || h.attrs[:rowspan] || 1).to_i
+        colspan = (h.attrs[:colspan] || 1).to_i
+        rowspan.times do |dr|
+          colspan.times do |dc|
+            raise "overlap at #{[r + dr, c + dc]}" if grid.key?([r + dr, c + dc])
+            grid[[r + dr, c + dc]] = h.label
+          end
+        end
+        c += colspan
+      end
+    end
+    width = grid.keys.map(&:last).max + 1
+    Array.new(rows.size) { |r| Array.new(width) { |c| grid[[r, c]] } }
+  end
+
+  def rowspans(rows) = rows.map { |row| row.map { |h| h.attrs["rowspan"] } }
+
+  test "rowspan: a flat table has none" do
+    n = nodes do |t|
+      t.column :a
+      t.column :b
+    end
+    assert_equal [[nil, nil]], rowspans(EasyTable::Layout.header_rows(n, label: label))
+  end
+
+  test "rowspan: a column beside a span reaches the last header row" do
+    n = nodes do |t|
+      t.column :a
+      t.span(:s) { |s| s.column :b }
+    end
+    rows = EasyTable::Layout.header_rows(n, label: label)
+    assert_equal [[2, nil], [nil]], rowspans(rows)
+    assert_equal [["A", "s"], ["A", "B"]], header_grid(rows)
+  end
+
+  test "rowspan: nested spans, three levels" do
+    rows = EasyTable::Layout.header_rows(nested, label: label)
+    assert_equal [[nil, nil, 3], [nil, nil, 2, 2], [nil, nil, nil, nil]], rowspans(rows)
+    assert_equal [
+      %w[span1 span1 span1 span1 span4 span4 COL7],
+      %w[span2 span2 span3 span3 COL5 COL6 COL7],
+      %w[COL1 COL2 COL3 COL4 COL5 COL6 COL7]
+    ], header_grid(rows)
+  end
+
+  test "rowspan: uneven spans, the shallow span's columns stretch down" do
+    n = nodes do |t|
+      t.span(:shallow) { |s| s.column :a }
+      t.span(:deep) do |s|
+        s.span(:inner) { |i| i.column :b }
+        s.column :c
+      end
+    end
+    rows = EasyTable::Layout.header_rows(n, label: label)
+    assert_equal [[nil, nil], [2, nil, 2], [nil]], rowspans(rows)
+    assert_equal [
+      %w[shallow deep deep],
+      %w[A inner C],
+      %w[A B C]
+    ], header_grid(rows)
+  end
+
+  test "rowspan: an explicit header_rowspan wins" do
+    n = nodes do |t|
+      t.column :a, header_rowspan: 1
+      t.column :b, header_class: "h", header_rowspan: 5
+      t.span(:s) { |s| s.column :c }
+    end
+    row = EasyTable::Layout.header_rows(n, label: label).first
+    assert_equal [1, 5, nil], row.map { |h| h.attrs["rowspan"] }
+    assert_equal "h", row[1].attrs["class"]
+  end
+
   test "header label: explicit label wins, nameless span has none" do
     n = nodes do |t|
       t.column :a, "Given"
