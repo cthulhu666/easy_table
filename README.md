@@ -16,7 +16,7 @@ Requires Ruby >= 3.2 and Rails (actionview, activesupport) 7.2 or newer.
 ## Usage
 
 The examples assume `@people` holds `Person` records with `id`, `name`, `surname`, `email` and
-`phone`. Each row gets the id `<model>-<id>`, e.g. `person-1`.
+`phone`.
 
 Only DSL calls go inside the `table_for` block. Whitespace there is dropped; any other text
 raises `ArgumentError`.
@@ -40,12 +40,12 @@ Haml:
   - t.column :surname
 ```
 
-Output for one person, John Doe (id 1):
+Output for one person, John Doe:
 
 ```html
 <table>
   <thead><tr><th>name</th><th>surname</th></tr></thead>
-  <tbody><tr id="person-1"><td>John</td><td>Doe</td></tr></tbody>
+  <tbody><tr><td>John</td><td>Doe</td></tr></tbody>
 </table>
 ```
 
@@ -70,16 +70,42 @@ Haml:
     = person.surname.upcase
 ```
 
-Output for John Doe (1) and Alice Cooper (2):
+Output for John Doe and Alice Cooper:
 
 ```html
 <table class="people">
   <thead><tr><th>name</th><th>surname</th></tr></thead>
   <tbody>
-    <tr id="person-1"><td class="name">john</td><td class="surname">DOE</td></tr>
-    <tr id="person-2"><td class="name">alice</td><td class="surname long">COOPER</td></tr>
+    <tr><td class="name">john</td><td class="surname">DOE</td></tr>
+    <tr><td class="name">alice</td><td class="surname long">COOPER</td></tr>
   </tbody>
 </table>
+```
+
+### Row ids
+
+Rows get no `id` unless you pass `tr_id:`, a value or a proc like any `tr_` option. `dom_id` is
+available in the proc inside a view:
+
+ERB:
+
+```erb
+<%= table_for(@people, tr_id: ->(person) { dom_id(person) }) do |t| %>
+  <% t.column :name %>
+<% end %>
+```
+
+Haml:
+
+```haml
+= table_for(@people, tr_id: ->(person) { dom_id(person) }) do |t|
+  - t.column :name
+```
+
+Output for John Doe (id 1):
+
+```html
+<tbody><tr id="person_1"><td>John</td></tr></tbody>
 ```
 
 ### Spans
@@ -123,11 +149,29 @@ Output header (the body has four cells per row):
 </thead>
 ```
 
-Spans nest. Header rows get no automatic `rowspan`; pass `header_rowspan` yourself.
+Spans nest. A column header above the last header row gets a `rowspan` down to it, so it fills
+the grid. Pass `header_rowspan` on the column to set your own.
+
+```erb
+<%= table_for(@people) do |t| %>
+  <% t.column :name %>
+  <% t.span "contact data" do |s| %>
+    <% s.column :email %>
+  <% end %>
+<% end %>
+```
+
+```html
+<thead>
+  <tr><th rowspan="2">name</th><th colspan="1" scope="col">contact data</th></tr>
+  <tr><th>email</th></tr>
+</thead>
+```
 
 ## Options
 
-- `table_for(collection, options)`: `class` and any other key become HTML attributes of
+- `table_for(collection, options)`: `model:` is a class that responds to `human_attribute_name`
+  (see I18n); it is not an HTML attribute. `class` and any other key become HTML attributes of
   `<table>`. A key that starts with `tr_` goes to every `<tr>` in the body, without the prefix
   (`tr_class: "row"` gives `class="row"`).
 - Attribute values can be procs. A proc is called with the record: `class: ->(person) { ... }`
@@ -135,28 +179,47 @@ Spans nest. Header rows get no automatic `rowspan`; pass `header_rowspan` yourse
 - `column(name, label = nil, options = {}, &block)`: options become attributes of each `<td>`.
   Keys that start with `header_` go to the `<th>` instead, without the prefix
   (`header_class: "head"` gives `<th class="head">`).
-- Column block: `|record, column|`. Output written to the template goes in the `<td>`. `column`
-  is an `EasyTable::Column` with `name`, `label`, `attrs`, `header_attrs` and `block`. Without a
-  block the cell is `record.public_send(name)`.
+- Column block: `|record|`. Output written to the template goes in the `<td>`. Without a block
+  the cell is `record.public_send(name)`.
+- `rowspan` on column headers is automatic (see Spans). `header_rowspan` overrides it.
 - `span(title = nil, label = nil, options = {})`: groups columns and spans under a header with
   `colspan` and `scope="col"`. Options become `<th>` attributes. The title is optional.
 - Labels: the second argument of `column` or `span` sets the header text:
-  `t.column :name, "First name"`.
+  `t.column :name, "First name"`. See I18n for the default.
 
 ## I18n
 
-Header text is looked up as `easy_table.<controller_name.singularize>.<column>`. The default is
-the column name.
+Header text for a column is, in order:
+
+1. the explicit label: `t.column :name, "First name"`;
+2. `model.human_attribute_name(column)` when `table_for(..., model: Person)` is given;
+3. the column name as a string.
+
+Nothing is read from the controller or the record class. `model:` is what Rails' own
+`human_attribute_name` uses, so keys under `activerecord.attributes` (Active Record) and
+`activemodel.attributes` (Active Model) apply. Without a translation Rails humanizes the name
+(`"Name"`).
 
 ```yaml
 en:
-  easy_table:
-    person: # PeopleController
-      name: "Name"
-      surname: "Surname"
+  activerecord:
+    attributes:
+      person:
+        name: "Name"
+        surname: "Surname"
 ```
 
-An explicit label wins over the lookup.
+```erb
+<%= table_for(@people, model: Person) do |t| %>
+  <% t.column :name %>
+  <% t.column :surname %>
+<% end %>
+```
+
+A `model:` that does not respond to `human_attribute_name` raises `ArgumentError`.
+
+Span headers are never translated: the text is the explicit label, else the title. Use a label
+(`t.span :personal, t("people.personal")`) to translate one.
 
 ## Errors
 
@@ -164,6 +227,18 @@ An explicit label wins over the lookup.
 - Private methods are not read as column values: `NoMethodError`.
 
 Raised inside a template, the error reaches you wrapped in `ActionView::Template::Error`.
+
+## Upgrading from 0.0.x
+
+- Row ids are gone. Pass `tr_id: ->(record) { dom_id(record) }` to get them back (the format is
+  `person_1`, not `person-1`).
+- Headers no longer come from `easy_table.<controller_name>.<column>`. Pass `model: Person` and
+  put the texts under `activerecord.attributes.person` (or `activemodel.attributes.person`), or
+  pass labels. Without `model:` the header is the column name.
+- Span titles are no longer translated. Pass a label.
+- A column block gets only the record: `|record|`. The second argument is gone.
+- Column headers above the last header row get `rowspan` automatically. Remove a hand-written
+  `header_rowspan` that only did this; keep one that sets another value.
 
 ## Contributing
 
