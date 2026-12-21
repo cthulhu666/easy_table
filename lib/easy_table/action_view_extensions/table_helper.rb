@@ -2,6 +2,7 @@ module EasyTable
   module ActionViewExtensions
     module TableHelper
       def table_for(collection, options = {}, &block)
+        options = options.symbolize_keys
         if options.key?(:model) && !options[:model].respond_to?(:human_attribute_name)
           raise ArgumentError, "model: #{options[:model].inspect} does not respond to human_attribute_name"
         end

@@ -187,4 +187,18 @@ class TableHelperTest < ActionView::TestCase
     concat(table_for([Person.new(1)]) { |t| t.column(:id) { |p| concat("written") && 99 } })
     assert_select "tbody td", text: "written"
   end
+
+  class Model
+    def self.human_attribute_name(name) = "Human #{name}"
+  end
+
+  test "string option keys behave like symbol keys" do
+    concat(table_for([Person.new(1, "John")], "model" => Model, "data-x" => "y", "tr_class" => "row") do |t|
+      t.column :name
+    end)
+    assert_select "table[data-x='y']"
+    assert_select "table[model]", count: 0
+    assert_select "thead th", text: "Human name"
+    assert_select "tbody tr.row"
+  end
 end
