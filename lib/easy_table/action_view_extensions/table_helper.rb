@@ -1,6 +1,8 @@
 module EasyTable
   module ActionViewExtensions
     module TableHelper
+      HTML_COMMENT = /<!--.*?-->/m
+
       def table_for(collection, options = {}, &block)
         options = options.symbolize_keys
         if options.key?(:model) && !options[:model].respond_to?(:human_attribute_name)
@@ -8,11 +10,12 @@ module EasyTable
         end
         nodes = nil
         # The DSL block runs inside `capture` so template text in it cannot reach
-        # the page. Whitespace is expected there; any other text is a mistake.
+        # the page. Whitespace and HTML comments are expected there (and dropped);
+        # any other text is a mistake.
         stray = capture do
           nodes = EasyTable::Definition.build(&block)
           nil
-        end.to_s
+        end.to_s.gsub(HTML_COMMENT, "")
         raise ArgumentError, "text in table_for block outside a column: #{stray.strip.inspect}" if stray.present?
         raise ArgumentError, "table_for needs at least one column" if nodes.empty?
         EasyTable::Renderer.new(self, nodes, collection, options).render
