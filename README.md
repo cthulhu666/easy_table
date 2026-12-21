@@ -137,8 +137,10 @@ the grid. Pass `header_rowspan` on the column to set your own.
   (see I18n); it is not an HTML attribute. `class` and any other key become HTML attributes of
   `<table>`. A key that starts with `tr_` goes to every `<tr>` in the body, without the prefix
   (`tr_class: "row"` gives `class="row"`).
-- Attribute values can be procs. A proc is called with the record: `class: ->(person) { ... }`
-  on a column, `tr_title: ->(person) { person.name }` on `table_for`.
+- Attribute values can be procs on `td` (column options) and `tr_*` options. A proc is called
+  with the record: `class: ->(person) { ... }` on a column, `tr_title: ->(person) { person.name }`
+  on `table_for`. `header_*` and span options take plain values: a proc there raises
+  `ArgumentError`, since a header has no record.
 - `column(name, label = nil, options = {}, &block)`: options become attributes of each `<td>`.
   Keys that start with `header_` go to the `<th>` instead, without the prefix
   (`header_class: "head"` gives `<th class="head">`).

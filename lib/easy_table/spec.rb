@@ -34,6 +34,7 @@ module EasyTable
         label = label_or_opts
       end
       header_attrs = opts.select { |k, _v| k.to_s.start_with?(HEADER_PREFIX) }
+      reject_procs(header_attrs, "header option")
       attrs = opts.except(*header_attrs.keys)
       @nodes << Column.new(
         name: name,
@@ -49,7 +50,17 @@ module EasyTable
       name, label = *args
       children = self.class.build(&block)
       raise ArgumentError, "span #{name.inspect} has no columns or spans" if children.empty?
+      reject_procs(attrs, "span option")
       @nodes << Span.new(name: name, label: label, attrs: attrs.dup.freeze, children: children)
+    end
+
+    private
+
+    # A header has no record to call a proc with.
+    def reject_procs(attrs, kind)
+      attrs.each do |key, value|
+        raise ArgumentError, "#{kind} #{key.inspect} is a proc; procs work on td and tr_ options only" if value.is_a?(Proc)
+      end
     end
   end
 end
