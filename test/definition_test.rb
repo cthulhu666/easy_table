@@ -68,6 +68,12 @@ class DefinitionTest < ActiveSupport::TestCase
     assert_equal 1, build { |t| t.column :a, class: ->(r) { r } }.size
   end
 
+  test "a span with more than a name and a label raises ArgumentError naming the extras" do
+    error = assert_raises(ArgumentError) { build { |t| t.span(:a, "L", "extra", :more, class: "c") { |s| s.column :b } } }
+    assert_includes error.message, "extra"
+    assert_includes error.message, ":more"
+  end
+
   test "a column name that is not a Symbol or String raises ArgumentError naming it" do
     [nil, 1, [:a]].each do |name|
       error = assert_raises(ArgumentError) { build { |t| t.column name } }
