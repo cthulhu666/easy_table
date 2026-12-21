@@ -21,7 +21,8 @@ Breaking: the gem no longer guesses from the controller or the record class.
 - Column values are read with `public_send`. A private method now raises `NoMethodError`.
 - `table_for` with no block, or a block that defines no columns, raises `ArgumentError`.
 - A column block that returns a non-String (`{ |p| p.id + 1 }`) and writes nothing now renders
-  the returned value. It used to render an empty cell.
+  the returned value. It used to render an empty cell. `nil`, `true`, `false` and collections
+  (an ERB loop returns its array) render an empty cell.
 - A span's own `scope:` option now wins over the default `scope="col"`. `colspan` is always
   computed.
 - A proc in a `header_*` or span option raises `ArgumentError`. It used to print as text. Procs
@@ -29,4 +30,8 @@ Breaking: the gem no longer guesses from the controller or the record class.
 - `column` raises `ArgumentError` unless the name is a Symbol or String.
 - `table_for` accepts string option keys (`"model" => Person`, `"data-x" => "y"`) like symbol keys.
 - Template text inside the `table_for` block no longer leaks above the table. Whitespace is
-  dropped; other text raises `ArgumentError`.
+  dropped; other text raises `ArgumentError`. HTML comments there are dropped.
+- `span` with more than a name, a label and options raises `ArgumentError`. It used to ignore the
+  extra arguments.
+- `column` with options that are not a Hash raises `ArgumentError`. It used to raise `NoMethodError`.
+- The gemspec declares the MIT license.
