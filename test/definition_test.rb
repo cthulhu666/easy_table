@@ -74,6 +74,13 @@ class DefinitionTest < ActiveSupport::TestCase
     assert_includes error.message, ":more"
   end
 
+  test "a column whose options are not a Hash raises ArgumentError naming them" do
+    ["x", 1, [:a]].each do |opts|
+      error = assert_raises(ArgumentError) { build { |t| t.column :a, "Label", opts } }
+      assert_includes error.message, opts.inspect
+    end
+  end
+
   test "a column name that is not a Symbol or String raises ArgumentError naming it" do
     [nil, 1, [:a]].each do |name|
       error = assert_raises(ArgumentError) { build { |t| t.column name } }
