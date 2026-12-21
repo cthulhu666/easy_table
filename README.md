@@ -191,10 +191,14 @@ Span headers are never translated: the text is the explicit label, else the titl
 
 - A span with no columns or spans raises `ArgumentError`. So does a span called without a block.
 - `table_for` with no block, or a block that defines no columns, raises `ArgumentError`.
+- `table_for` options that are not a Hash, or a collection that does not respond to `each`, raise
+  `ArgumentError`.
 - A column name that is not a Symbol or String raises `ArgumentError`. So do column options that
   are not a Hash.
+- A span name that is not nil, a Symbol or a String raises `ArgumentError`.
 - A span called with more than a name, a label and options raises `ArgumentError`.
-- A proc in a `header_*` column option or in a span option raises `ArgumentError`.
+- A proc in a `header_*` column option, in a span option, or in a `table_for` option other than
+  `tr_*` raises `ArgumentError`. So does a proc as a column or span label.
 - Private methods are not read as column values: `NoMethodError`.
 
 Raised inside a template, the error reaches you wrapped in `ActionView::Template::Error`.

@@ -26,7 +26,12 @@ Breaking: the gem no longer guesses from the controller or the record class.
   computed.
 - A proc in a `header_*` or span option raises `ArgumentError`. It used to print as text. Procs
   work on `td` and `tr_*` options.
-- `column` raises `ArgumentError` unless the name is a Symbol or String.
+- `column` raises `ArgumentError` unless the name is a Symbol or String. `span` does the same
+  unless the name is nil, a Symbol or a String.
+- `table_for` raises `ArgumentError` when the options are not a Hash or the collection does not
+  respond to `each`. Any collection with `each` works.
+- A proc in a `table_for` option other than `tr_*`, or as a column or span label, raises
+  `ArgumentError`.
 - `table_for` accepts string option keys (`"model" => Person`, `"data-x" => "y"`) like symbol keys.
 - Template text inside the `table_for` block no longer leaks above the table. Whitespace is
   dropped; other text raises `ArgumentError`. HTML comments there are dropped.

@@ -238,7 +238,7 @@ class TableHelperTest < ActionView::TestCase
     assert_includes error.message, ":class"
     error = assert_raises(ArgumentError) { table_for([Person.new(1)], "data-x" => proc {}) { |t| t.column :id } }
     assert_includes error.message, ":\"data-x\""
-    assert_includes table_for([Person.new(1)], tr_class: ->(r) { "r" }) { |t| t.column :id }, 'class="r"'
+    assert_includes table_for([Person.new(1)], tr_class: ->(_r) { "r" }) { |t| t.column :id }, 'class="r"'
   end
 
   test "table_for without a block or without columns raises ArgumentError" do
