@@ -259,14 +259,14 @@ class TemplateTest < ActionView::TestCase
     assert_no_match(/<b>.*<table>/m, html)
   end
 
-  test "erb: the column block receives the record and the column" do
+  test "erb: the column block receives only the record" do
     source = <<~ERB
       <%= table_for(people) do |t| %>
-        <% t.column(:surname) do |person, column| %><%= person.surname %>/<%= column.name %><% end %>
+        <% t.column(:surname) do |*args| %><%= args.size %>:<%= args.first.surname %><% end %>
       <% end %>
     ERB
     render_erb(source, people: [john])
-    assert_select "tbody td", text: "Doe/surname"
+    assert_select "tbody td", text: "1:Doe"
   end
 
   test "haml: simplest example" do

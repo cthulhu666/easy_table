@@ -40,7 +40,7 @@ module EasyTable
 
     def td(column, record)
       content = if column.block
-        @view.capture { column.block.call(record, column) }
+        @view.capture { column.block.call(record) }
       else
         record.public_send(column.name).to_s
       end
