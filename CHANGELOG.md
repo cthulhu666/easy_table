@@ -19,6 +19,14 @@ Breaking: the gem no longer guesses from the controller or the record class.
 - `table_for` and `column` no longer mutate the options hash you pass.
 - A span with no columns or spans, or a span without a block, raises `ArgumentError`.
 - Column values are read with `public_send`. A private method now raises `NoMethodError`.
-- `table_for` with no columns renders empty rows instead of raising.
+- `table_for` with no block, or a block that defines no columns, raises `ArgumentError`.
+- A column block that returns a non-String (`{ |p| p.id + 1 }`) and writes nothing now renders
+  the returned value. It used to render an empty cell.
+- A span's own `scope:` option now wins over the default `scope="col"`. `colspan` is always
+  computed.
+- A proc in a `header_*` or span option raises `ArgumentError`. It used to print as text. Procs
+  work on `td` and `tr_*` options.
+- `column` raises `ArgumentError` unless the name is a Symbol or String.
+- `table_for` accepts string option keys (`"model" => Person`, `"data-x" => "y"`) like symbol keys.
 - Template text inside the `table_for` block no longer leaks above the table. Whitespace is
   dropped; other text raises `ArgumentError`.

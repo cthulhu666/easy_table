@@ -189,6 +189,9 @@ Span headers are never translated: the text is the explicit label, else the titl
 ## Errors
 
 - A span with no columns or spans raises `ArgumentError`. So does a span called without a block.
+- `table_for` with no block, or a block that defines no columns, raises `ArgumentError`.
+- A column name that is not a Symbol or String raises `ArgumentError`.
+- A proc in a `header_*` column option or in a span option raises `ArgumentError`.
 - Private methods are not read as column values: `NoMethodError`.
 
 Raised inside a template, the error reaches you wrapped in `ActionView::Template::Error`.
