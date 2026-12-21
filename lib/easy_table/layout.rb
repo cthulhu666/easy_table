@@ -3,17 +3,19 @@ require "active_support/core_ext/string/inflections"
 
 module EasyTable
   # Pure functions from spec nodes and records to plain values. No view, no I18n:
-  # label lookup comes in as a callable taking a node name.
+  # the column label lookup comes in as a callable taking a column name.
   module Layout
     Header = Data.define(:label, :attrs)
 
     TR_PREFIX = "tr_".freeze
+    MODEL_KEY = :model
 
     module_function
 
     # => [table_attrs, row_attrs]; row attrs have the `tr_` prefix stripped.
+    # `model:` is for the renderer, not an HTML attribute.
     def split_options(options)
-      row, table = options.partition { |k, _v| k.to_s.start_with?(TR_PREFIX) }.map(&:to_h)
+      row, table = options.except(MODEL_KEY).partition { |k, _v| k.to_s.start_with?(TR_PREFIX) }.map(&:to_h)
       [table, row.transform_keys { |k| k.to_s.delete_prefix(TR_PREFIX) }]
     end
 
@@ -53,7 +55,7 @@ module EasyTable
       when Column
         Header.new(label: node.label || label.call(node.name), attrs: node.header_attrs)
       when Span
-        text = node.name.nil? ? nil : node.label || label.call(node.name)
+        text = node.label || node.name&.to_s
         Header.new(label: text, attrs: node.attrs.merge(colspan: leaves(node.children).size, scope: "col"))
       end
     end

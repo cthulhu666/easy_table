@@ -10,8 +10,6 @@ class CharacterizationTest < ActionView::TestCase
     ]
   end
 
-  teardown { I18n.backend.reload! }
-
   test "README: simplest" do
     concat(table_for(@people) do |t|
       t.column :name
@@ -45,10 +43,11 @@ class CharacterizationTest < ActionView::TestCase
       output_buffer.to_s
   end
 
-  test "README: I18n headers keyed by controller_name.singularize" do
-    assert_equal "test", controller_name
-    I18n.backend.store_translations(:en, easy_table: {test: {name: "Name", surname: "Surname"}})
-    concat(table_for(@people) do |t|
+  test "README: I18n headers from model.human_attribute_name" do
+    model = Class.new {
+      def self.human_attribute_name(name) = {name: "Name", surname: "Surname"}.fetch(name)
+    }
+    concat(table_for(@people, model: model) do |t|
       t.column :name
       t.column :surname
     end)

@@ -48,7 +48,7 @@ module EasyTable
     end
 
     def label(name)
-      I18n.t("easy_table.#{@view.controller_name.singularize}.#{name}", default: name.to_s)
+      @options.key?(Layout::MODEL_KEY) ? @options[Layout::MODEL_KEY].human_attribute_name(name) : name.to_s
     end
   end
 end

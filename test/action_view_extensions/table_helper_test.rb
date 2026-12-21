@@ -73,6 +73,18 @@ class TableHelperTest < ActionView::TestCase
     end
   end
 
+  test "model: that does not respond to human_attribute_name raises ArgumentError naming it" do
+    error = assert_raises(ArgumentError) do
+      table_for(%w[foo], model: String) { |t| t.column :downcase }
+    end
+    assert_includes error.message, "String"
+    assert_includes error.message, "human_attribute_name"
+  end
+
+  test "a nil model: raises too" do
+    assert_raises(ArgumentError) { table_for(%w[foo], model: nil) { |t| t.column :downcase } }
+  end
+
   test "a table has 'easy' class" do
     render_simple_table
     assert_select "table.easy"

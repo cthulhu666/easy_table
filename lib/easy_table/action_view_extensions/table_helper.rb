@@ -2,6 +2,9 @@ module EasyTable
   module ActionViewExtensions
     module TableHelper
       def table_for(collection, options = {}, &block)
+        if options.key?(:model) && !options[:model].respond_to?(:human_attribute_name)
+          raise ArgumentError, "model: #{options[:model].inspect} does not respond to human_attribute_name"
+        end
         nodes = nil
         # The DSL block runs inside `capture` so template text in it cannot reach
         # the page. Whitespace is expected there; any other text is a mistake.
