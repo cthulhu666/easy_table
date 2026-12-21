@@ -292,6 +292,17 @@ class TemplateTest < ActionView::TestCase
     assert_select "tbody td:empty", count: 1
   end
 
+  test "erb: a column block that writes output renders it" do
+    source = <<~ERB
+      <%= table_for(people) do |t| %>
+        <% t.column(:name) do |p| %><% p.tags.each do |tag| %><%= tag %>;<% end %><% end %>
+      <% end %>
+    ERB
+    tagged = Struct.new(:tags).new(%w[a b])
+    render_erb(source, people: [tagged])
+    assert_select "tbody td", text: "a;b;"
+  end
+
   test "erb: the column block receives only the record" do
     source = <<~ERB
       <%= table_for(people) do |t| %>

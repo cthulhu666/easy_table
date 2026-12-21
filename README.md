@@ -144,8 +144,9 @@ the grid. Pass `header_rowspan` on the column to set your own.
 - `column(name, label = nil, options = {}, &block)`: options become attributes of each `<td>`.
   Keys that start with `header_` go to the `<th>` instead, without the prefix
   (`header_class: "head"` gives `<th class="head">`).
-- Column block: `|record|`. Output written to the template goes in the `<td>`. Without a block
-  the cell is `record.public_send(name)`.
+- Column block: `|record|`. A block writes to the template or returns a String; call `to_s` on
+  other values. Any other return value gives an empty cell. Without a block the cell is
+  `record.public_send(name)`.
 - `rowspan` on column headers is automatic (see Spans). `header_rowspan` overrides it.
 - `span(title = nil, label = nil, options = {})`: groups columns and spans under a header with
   `colspan` and `scope="col"`. Options become `<th>` attributes. The title is optional.

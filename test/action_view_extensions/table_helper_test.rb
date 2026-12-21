@@ -178,21 +178,16 @@ class TableHelperTest < ActionView::TestCase
     assert_select "table thead th", count: 11
   end
 
-  test "a column block returning a non-String and writing nothing renders its value" do
-    concat(table_for([Person.new(1)]) { |t| t.column(:id) { |p| p.id + 1 } })
+  test "a column block returning a String renders it" do
+    concat(table_for([Person.new(1)]) { |t| t.column(:id) { |p| (p.id + 1).to_s } })
     assert_select "tbody td", text: "2"
   end
 
-  test "a column block returning false, true, nil or a collection renders an empty cell" do
-    [false, true, nil, [], [1], {a: 1}, 1..2].each do |value|
+  test "a column block returning a non-String and writing nothing renders an empty cell (as Rails capture)" do
+    [1, Date.new(2024, 1, 2), 1..2, Person.new(1), false, true, nil, [], [1], {a: 1}].each do |value|
       html = table_for([Person.new(1)]) { |t| t.column(:id) { |_p| value } }
       assert_includes html, "<td></td>", "for #{value.inspect}"
     end
-  end
-
-  test "a column block returning a Date renders its text" do
-    concat(table_for([Person.new(1)]) { |t| t.column(:id) { |_p| Date.new(2024, 1, 2) } })
-    assert_select "tbody td", text: "2024-01-02"
   end
 
   test "a column block that writes output ignores its return value" do
