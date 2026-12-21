@@ -63,7 +63,9 @@ module EasyTable
         Header.new(label: node.label || label.call(node.name), attrs: attrs)
       when Span
         text = node.label || node.name&.to_s
-        Header.new(label: text, attrs: node.attrs.merge(colspan: leaves(node.children).size, scope: "col"))
+        scope = node.attrs.find { |k, _v| k.to_s == "scope" }&.last || "col"
+        attrs = node.attrs.reject { |k, _v| %w[colspan scope].include?(k.to_s) }
+        Header.new(label: text, attrs: attrs.merge(colspan: leaves(node.children).size, scope: scope))
       end
     end
     private_class_method :header

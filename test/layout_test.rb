@@ -208,4 +208,16 @@ class LayoutTest < ActiveSupport::TestCase
     assert_equal({class: "Al", data: "d"}, EasyTable::Layout.cell_attrs(column, Plain.new("Al")))
     assert_kind_of Proc, column.attrs[:class]
   end
+
+  test "span header: scope defaults to col and the user's scope wins" do
+    header = ->(opts) { EasyTable::Layout.header_rows(nodes { |t| t.span(:s, opts) { |s| s.column :a } }, label: label).first.first }
+    assert_equal "col", header.call({}).attrs[:scope]
+    assert_equal "colgroup", header.call(scope: "colgroup").attrs[:scope]
+    assert_equal "colgroup", header.call("scope" => "colgroup").attrs.values_at(:scope, "scope").compact.first
+  end
+
+  test "span header: colspan is computed, not overridable" do
+    rows = EasyTable::Layout.header_rows(nodes { |t| t.span(:s, colspan: 9) { |s| s.column :a } }, label: label)
+    assert_equal({colspan: 1, scope: "col"}, rows.first.first.attrs)
+  end
 end
